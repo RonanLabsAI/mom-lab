@@ -1,0 +1,11 @@
+{
+ "split": "test",
+ "xgrammar": "0.2.7",
+ "n": 2000,
+ "n_dbs": 55,
+ "accepted_default_ws": 2000,
+ "accepted_strict_ws": 2000,
+ "rate_default_ws": 100.0,
+ "rate_strict_ws": 100.0,
+ "rejected_ids": []
+}

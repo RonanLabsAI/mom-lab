@@ -1,0 +1,351 @@
+{
+ "block": "B2",
+ "exploratory": true,
+ "n": 2000,
+ "n_db": 55,
+ "scores": {
+  "4B lib": 74.1,
+  "4B": 63.5,
+  "8B": 67.45,
+  "4B grammar": 64.0,
+  "4B execguided": 64.8,
+  "8B grammar": 67.55,
+  "8B execguided": 67.95,
+  "4B lib grammar": 74.1,
+  "4B lib execguided": 75.28333333333335
+ },
+ "locked_library": 74.1,
+ "library_rebuilt": 74.1,
+ "void_gate": {
+  "split": "test",
+  "xgrammar": "0.2.7",
+  "n": 2000,
+  "n_dbs": 55,
+  "accepted_default_ws": 2000,
+  "accepted_strict_ws": 2000,
+  "rate_default_ws": 100.0,
+  "rate_strict_ws": 100.0
+ },
+ "canary": {
+  "sql-qwen3-4b-grammar": {
+   "not_in_grammar": 0,
+   "truncated": 15
+  },
+  "sql-qwen3-8b-grammar": {
+   "not_in_grammar": 0,
+   "truncated": 20
+  },
+  "sql-4blib-grammar": {
+   "not_in_grammar": 0,
+   "truncated": 2
+  },
+  "sql-4blib-grammar-s1": {
+   "not_in_grammar": 0,
+   "truncated": 3
+  },
+  "sql-4blib-grammar-s2": {
+   "not_in_grammar": 0,
+   "truncated": 5
+  }
+ },
+ "selection": {
+  "sql-qwen3-4b-execguided": {
+   "n": 2000,
+   "missing": 0,
+   "greedy": 1919,
+   "vote": 44,
+   "none": 37
+  },
+  "sql-qwen3-8b-execguided": {
+   "n": 2000,
+   "missing": 0,
+   "greedy": 1955,
+   "vote": 16,
+   "none": 29
+  },
+  "sql-4blib-execguided": {
+   "n": 2000,
+   "missing": 0,
+   "greedy": 1929,
+   "vote": 64,
+   "none": 7
+  },
+  "sql-4blib-execguided-s1": {
+   "n": 2000,
+   "missing": 0,
+   "greedy": 1940,
+   "vote": 48,
+   "none": 12
+  },
+  "sql-4blib-execguided-s2": {
+   "n": 2000,
+   "missing": 0,
+   "greedy": 1927,
+   "vote": 66,
+   "none": 7
+  }
+ },
+ "greedy_parity_reported": {
+  "sql-qwen3-4b-greedy": {
+   "reference": "results/partdB/base-qwen3-4b",
+   "n_ref": 2000,
+   "n_new": 2000,
+   "identical": 2000
+  },
+  "sql-4blib-greedy": {
+   "reference": "results/partdB/pt4-lora16-sql-lr2e-4",
+   "n_ref": 2000,
+   "n_new": 2000,
+   "identical": 2000
+  },
+  "sql-4blib-greedy-s1": {
+   "reference": "results/partdB/pt4-lora16-sql-lr2e-4-s1",
+   "n_ref": 2000,
+   "n_new": 2000,
+   "identical": 2000
+  },
+  "sql-4blib-greedy-s2": {
+   "reference": "results/partdB/pt4-lora16-sql-lr2e-4-s2",
+   "n_ref": 2000,
+   "n_new": 2000,
+   "identical": 2000
+  },
+  "sql-qwen3-8b-greedy": {
+   "reference": "results/partdB/base-qwen3-8b",
+   "n_ref": 2000,
+   "n_new": 2000,
+   "identical": 2000
+  }
+ },
+ "tests": [
+  {
+   "hyp": "4B: library - 4B grammar",
+   "x": "4B lib",
+   "y": "4B grammar",
+   "diff": 10.099999999999994,
+   "lo": 7.1757172394885025,
+   "hi": 13.23360694671062,
+   "verdict": "library ahead",
+   "bootstrap": "db_id cluster (primary)"
+  },
+  {
+   "hyp": "4B: library - 4B grammar",
+   "x": "4B lib",
+   "y": "4B grammar",
+   "diff": 10.099999999999994,
+   "lo": 8.116666666666674,
+   "hi": 12.18333333333333,
+   "verdict": "library ahead",
+   "bootstrap": "item"
+  },
+  {
+   "hyp": "4B: library+grammar - 4B+grammar",
+   "x": "4B lib grammar",
+   "y": "4B grammar",
+   "diff": 10.099999999999994,
+   "lo": 7.1757172394885025,
+   "hi": 13.23360694671062,
+   "verdict": "library ahead",
+   "bootstrap": "db_id cluster (primary)"
+  },
+  {
+   "hyp": "4B: library+grammar - 4B+grammar",
+   "x": "4B lib grammar",
+   "y": "4B grammar",
+   "diff": 10.099999999999994,
+   "lo": 8.116666666666674,
+   "hi": 12.18333333333333,
+   "verdict": "library ahead",
+   "bootstrap": "item"
+  },
+  {
+   "hyp": "4B: library - 4B execguided",
+   "x": "4B lib",
+   "y": "4B execguided",
+   "diff": 9.299999999999997,
+   "lo": 6.355344531480396,
+   "hi": 12.297162262185497,
+   "verdict": "library ahead",
+   "bootstrap": "db_id cluster (primary)"
+  },
+  {
+   "hyp": "4B: library - 4B execguided",
+   "x": "4B lib",
+   "y": "4B execguided",
+   "diff": 9.299999999999997,
+   "lo": 7.3662499999999795,
+   "hi": 11.316666666666663,
+   "verdict": "library ahead",
+   "bootstrap": "item"
+  },
+  {
+   "hyp": "4B: library+execguided - 4B+execguided",
+   "x": "4B lib execguided",
+   "y": "4B execguided",
+   "diff": 10.483333333333348,
+   "lo": 7.817761253785264,
+   "hi": 13.319481290200354,
+   "verdict": "library ahead",
+   "bootstrap": "db_id cluster (primary)"
+  },
+  {
+   "hyp": "4B: library+execguided - 4B+execguided",
+   "x": "4B lib execguided",
+   "y": "4B execguided",
+   "diff": 10.483333333333348,
+   "lo": 8.633333333333326,
+   "hi": 12.433333333333351,
+   "verdict": "library ahead",
+   "bootstrap": "item"
+  },
+  {
+   "hyp": "8B: library - 8B grammar",
+   "x": "4B lib",
+   "y": "8B grammar",
+   "diff": 6.549999999999997,
+   "lo": 3.6132011216978177,
+   "hi": 9.48055232347046,
+   "verdict": "library ahead",
+   "bootstrap": "db_id cluster (primary)"
+  },
+  {
+   "hyp": "8B: library - 8B grammar",
+   "x": "4B lib",
+   "y": "8B grammar",
+   "diff": 6.549999999999997,
+   "lo": 4.682916666666657,
+   "hi": 8.416666666666657,
+   "verdict": "library ahead",
+   "bootstrap": "item"
+  },
+  {
+   "hyp": "8B: library+grammar - 8B+grammar",
+   "x": "4B lib grammar",
+   "y": "8B grammar",
+   "diff": 6.549999999999997,
+   "lo": 3.6132011216978177,
+   "hi": 9.48055232347046,
+   "verdict": "library ahead",
+   "bootstrap": "db_id cluster (primary)"
+  },
+  {
+   "hyp": "8B: library+grammar - 8B+grammar",
+   "x": "4B lib grammar",
+   "y": "8B grammar",
+   "diff": 6.549999999999997,
+   "lo": 4.682916666666657,
+   "hi": 8.416666666666657,
+   "verdict": "library ahead",
+   "bootstrap": "item"
+  },
+  {
+   "hyp": "8B: library - 8B execguided",
+   "x": "4B lib",
+   "y": "8B execguided",
+   "diff": 6.1499999999999915,
+   "lo": 3.133052837958469,
+   "hi": 9.134249271558973,
+   "verdict": "library ahead",
+   "bootstrap": "db_id cluster (primary)"
+  },
+  {
+   "hyp": "8B: library - 8B execguided",
+   "x": "4B lib",
+   "y": "8B execguided",
+   "diff": 6.1499999999999915,
+   "lo": 4.266249999999985,
+   "hi": 8.033333333333331,
+   "verdict": "library ahead",
+   "bootstrap": "item"
+  },
+  {
+   "hyp": "8B: library+execguided - 8B+execguided",
+   "x": "4B lib execguided",
+   "y": "8B execguided",
+   "diff": 7.333333333333343,
+   "lo": 4.420099926894118,
+   "hi": 10.147859041085793,
+   "verdict": "library ahead",
+   "bootstrap": "db_id cluster (primary)"
+  },
+  {
+   "hyp": "8B: library+execguided - 8B+execguided",
+   "x": "4B lib execguided",
+   "y": "8B execguided",
+   "diff": 7.333333333333343,
+   "lo": 5.5,
+   "hi": 9.167083333333322,
+   "verdict": "library ahead",
+   "bootstrap": "item"
+  },
+  {
+   "hyp": "grammar effect",
+   "x": "4B grammar",
+   "y": "4B",
+   "diff": 0.5,
+   "lo": 0.0,
+   "hi": 1.0643871541671381,
+   "verdict": "descriptive",
+   "bootstrap": "db_id cluster"
+  },
+  {
+   "hyp": "grammar effect",
+   "x": "8B grammar",
+   "y": "8B",
+   "diff": 0.09999999999999432,
+   "lo": 0.0,
+   "hi": 0.39710678420356504,
+   "verdict": "descriptive",
+   "bootstrap": "db_id cluster"
+  },
+  {
+   "hyp": "grammar effect",
+   "x": "4B lib grammar",
+   "y": "4B lib",
+   "diff": 0.0,
+   "lo": 0.0,
+   "hi": 0.0,
+   "verdict": "descriptive",
+   "bootstrap": "db_id cluster"
+  },
+  {
+   "hyp": "execguided effect",
+   "x": "4B execguided",
+   "y": "4B",
+   "diff": 1.2999999999999972,
+   "lo": 0.6495919026272883,
+   "hi": 2.0752374922820898,
+   "verdict": "descriptive",
+   "bootstrap": "db_id cluster"
+  },
+  {
+   "hyp": "execguided effect",
+   "x": "8B execguided",
+   "y": "8B",
+   "diff": 0.5,
+   "lo": 0.14697086968758236,
+   "hi": 0.9528161106869424,
+   "verdict": "descriptive",
+   "bootstrap": "db_id cluster"
+  },
+  {
+   "hyp": "execguided effect",
+   "x": "4B lib execguided",
+   "y": "4B lib",
+   "diff": 1.1833333333333513,
+   "lo": 0.6042248049171942,
+   "hi": 1.914085666331322,
+   "verdict": "descriptive",
+   "bootstrap": "db_id cluster"
+  }
+ ],
+ "void_reasons": [],
+ "status": "complete",
+ "rules": {
+  "bootstrap": 2000,
+  "rng": "numpy default_rng(0)",
+  "ci": "95% percentile",
+  "margin": 2.0,
+  "primary": "db_id cluster bootstrap"
+ }
+}

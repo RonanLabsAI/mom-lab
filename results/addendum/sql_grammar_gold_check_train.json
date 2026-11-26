@@ -1,0 +1,38 @@
+{
+ "split": "train",
+ "xgrammar": "0.2.7",
+ "n": 8659,
+ "n_dbs": 146,
+ "accepted_default_ws": 8656,
+ "accepted_strict_ws": 8656,
+ "rate_default_ws": 99.96535396697078,
+ "rate_strict_ws": 99.96535396697078,
+ "n_gold_executes": 8656,
+ "accepted_default_ws_among_executing": 8656,
+ "accepted_strict_ws_among_executing": 8656,
+ "rate_default_ws_among_executing": 100.0,
+ "rate_strict_ws_among_executing": 100.0,
+ "rejected": [
+  {
+   "id": "train_spider-3153",
+   "executes": false,
+   "default_ws": false,
+   "strict_ws": false,
+   "gold": "SELECT T1.company_name FROM Third_Party_Companies AS T1 JOIN Maintenance_Contracts AS T2 ON T1.company_id  =  T2.maintenance_contract_company_id JOIN Ref_Company_Types AS T3 ON T1.company_type_code  =  T3.company_type_code ORDER BY T2.contract_end_date DESC LIMIT 1"
+  },
+  {
+   "id": "train_spider-4513",
+   "executes": false,
+   "default_ws": false,
+   "strict_ws": false,
+   "gold": "SELECT document_name FROM documents GROUP BY document_type_code ORDER BY count(*) DESC LIMIT 3 INTERSECT SELECT document_name FROM documents GROUP BY document_structure_code ORDER BY count(*) DESC LIMIT 3"
+  },
+  {
+   "id": "train_spider-4514",
+   "executes": false,
+   "default_ws": false,
+   "strict_ws": false,
+   "gold": "SELECT document_name FROM documents GROUP BY document_type_code ORDER BY count(*) DESC LIMIT 3 INTERSECT SELECT document_name FROM documents GROUP BY document_structure_code ORDER BY count(*) DESC LIMIT 3"
+  }
+ ]
+}

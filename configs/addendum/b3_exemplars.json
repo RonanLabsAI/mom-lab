@@ -1,0 +1,170 @@
+{
+ "source": {
+  "sql": "data/mixtures/N14M/spec/sql.jsonl",
+  "tools": "data/mixtures/N14M/spec/tools.jsonl"
+ },
+ "seed": 20261126,
+ "n_shot": 5,
+ "max_user_chars": {
+  "sql": 3000,
+  "tools": 2500
+ },
+ "min_create_table": {
+  "sql": 2,
+  "tools": 0
+ },
+ "sql": [
+  {
+   "line": 49573,
+   "id": "spider_train-3167",
+   "sha256_line": "7d0f54ef27e92dce8d9b9773ce7e6380ca7e9a9c30894f757e0d33c259a6caff",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Write a SQLite query that answers the question, given the database schema.\n\nDatabase schema:\nCREATE TABLE train (id INTEGER, train_number INTEGER, name TEXT, origin TEXT, destination TEXT, time TEXT, interval TEXT, PRIMARY KEY (id));\nCREATE TABLE station (id INTEGER, network_name TEXT, services TEXT, local_authority TEXT, PRIMARY KEY (id));\nCREATE TABLE route (train_id INTEGER, station_id INTEGER, PRIMARY KEY (train_id), FOREIGN KEY (station_id) REFERENCES station(id), FOREIGN KEY (train_id) REFERENCES train(id));\nCREATE TABLE weekly_weather (station_id INTEGER, day_of_week TEXT, high_temperature INTEGER, low_temperature INTEGER, precipitation INTEGER, wind_speed_mph INTEGER, PRIMARY KEY (station_id), FOREIGN KEY (station_id) REFERENCES station(id));\n\nQuestion: Find names and times of trains that run through stations for the local authority Chiltern.\n\nAnswer with only the SQL query in a ```sql block."
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT t3.name ,  t3.time FROM station AS t1 JOIN route AS t2 ON t1.id  =  t2.station_id JOIN train AS t3 ON t2.train_id  =  t3.id WHERE t1.local_authority  =  \"Chiltern\"\n```"
+    }
+   ]
+  },
+  {
+   "line": 46459,
+   "id": "bird_train-2327",
+   "sha256_line": "0656880a2674e6f999488252874d300f6c142f8f45494cd2b3ee9d3ef40acf4c",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Write a SQLite query that answers the question, given the database schema.\n\nDatabase schema:\nCREATE TABLE IF NOT EXISTS \"Air Carriers\"\n(\nCode INTEGER\nprimary key,\nDescription TEXT\n);\nCREATE TABLE Airports\n(\nCode TEXT\nprimary key,\nDescription TEXT\n);\nCREATE TABLE Airlines\n(\nFL_DATE TEXT,\nOP_CARRIER_AIRLINE_ID INTEGER,\nTAIL_NUM TEXT,\nOP_CARRIER_FL_NUM INTEGER,\nORIGIN_AIRPORT_ID INTEGER,\nORIGIN_AIRPORT_SEQ_ID INTEGER,\nORIGIN_CITY_MARKET_ID INTEGER,\nORIGIN TEXT,\nDEST_AIRPORT_ID INTEGER,\nDEST_AIRPORT_SEQ_ID INTEGER,\nDEST_CITY_MARKET_ID INTEGER,\nDEST TEXT,\nCRS_DEP_TIME INTEGER,\nDEP_TIME INTEGER,\nDEP_DELAY INTEGER,\nDEP_DELAY_NEW INTEGER,\nARR_TIME INTEGER,\nARR_DELAY INTEGER,\nARR_DELAY_NEW INTEGER,\nCANCELLED INTEGER,\nCANCELLATION_CODE TEXT,\nCRS_ELAPSED_TIME INTEGER,\nACTUAL_ELAPSED_TIME INTEGER,\nCARRIER_DELAY INTEGER,\nWEATHER_DELAY INTEGER,\nNAS_DELAY INTEGER,\nSECURITY_DELAY INTEGER,\nLATE_AIRCRAFT_DELAY INTEGER,\nFOREIGN KEY (ORIGIN) REFERENCES Airports(Code),\nFOREIGN KEY (DEST) REFERENCES Airports(Code),\nFOREIGN KEY (OP_CARRIER_AIRLINE_ID) REFERENCES \"Air Carriers\"(Code)\n);\n\nExternal knowledge: On August 2018 refers to FL_DATE like '2018/8%'; day with the highest number of cancelled flights refers to MAX(COUNT(FL_DATE WHERE CANCELLED = 1)); cancelled due to the most serious reasons refers to CANCELLATION_CODE = 'A'; in Dallas/Fort Worth International refers to Description = 'Dallas/Fort Worth, TX: Dallas/Fort Worth International';\n\nQuestion: On August 2018, which day had the highest number of cancelled flights due to the most serious reasons in Dallas/Fort Worth International?\n\nAnswer with only the SQL query in a ```sql block."
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT T2.FL_DATE FROM Airports AS T1 INNER JOIN Airlines AS T2 ON T1.Code = T2.ORIGIN WHERE T2.FL_DATE LIKE '2018/8%' AND T1.Description = 'Dallas/Fort Worth, TX: Dallas/Fort Worth International' AND T2.ORIGIN = 'DFW' AND T2.CANCELLED = 1 AND T2.CANCELLATION_CODE = 'A' GROUP BY T2.FL_DATE ORDER BY COUNT(T2.FL_DATE) DESC LIMIT 1\n```"
+    }
+   ]
+  },
+  {
+   "line": 3493,
+   "id": "spider_train-6148",
+   "sha256_line": "966809ee27bc8cf800f968f12c5b42f08544fed6bfa5fea3e44c362d4abf3b88",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Write a SQLite query that answers the question, given the database schema.\n\nDatabase schema:\nCREATE TABLE artist (Artist_ID INTEGER, Artist TEXT, Age INTEGER, Famous_Title TEXT, Famous_Release_date TEXT, PRIMARY KEY (Artist_ID));\nCREATE TABLE volume (Volume_ID INTEGER, Volume_Issue TEXT, Issue_Date TEXT, Weeks_on_Top INTEGER, Song TEXT, Artist_ID INTEGER, PRIMARY KEY (Volume_ID), FOREIGN KEY (Artist_ID) REFERENCES artist(Artist_ID));\nCREATE TABLE music_festival (ID INTEGER, Music_Festival TEXT, Date_of_ceremony TEXT, Category TEXT, Volume INTEGER, Result TEXT, PRIMARY KEY (ID), FOREIGN KEY (Volume) REFERENCES volume(Volume_ID));\n\nQuestion: Return the average age across all artists.\n\nAnswer with only the SQL query in a ```sql block."
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT avg(Age) FROM artist\n```"
+    }
+   ]
+  },
+  {
+   "line": 65185,
+   "id": "bird_train-5584",
+   "sha256_line": "d6632b902b8ea91daf84b89f6dc7bf22ab2e6eefce331d60fad68b294490448d",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Write a SQLite query that answers the question, given the database schema.\n\nDatabase schema:\nCREATE TABLE customers\n(\nCustomerID INTEGER\nprimary key,\nFirst TEXT,\nLast TEXT,\nStreetAddress TEXT,\nCity TEXT,\nState TEXT,\nZipCode INTEGER,\nEmail TEXT,\nPhoneNumber TEXT,\nFirstPurchaseDate DATE,\nSubscribedToEmailList TEXT,\nGender TEXT\n);\nCREATE TABLE geolocation\n(\nLocationID INTEGER\nprimary key,\nLatitude REAL,\nLongitude REAL,\nforeign key (LocationID) references location(LocationID)\n);\nCREATE TABLE location\n(\nLocationID INTEGER\nprimary key,\nLocationName TEXT,\nStreetAddress TEXT,\nCity TEXT,\nState TEXT,\nZipCode INTEGER,\nforeign key (LocationID) references geolocation(LocationID)\n);\nCREATE TABLE rootbeerbrand\n(\nBrandID INTEGER\nprimary key,\nBrandName TEXT,\nFirstBrewedYear INTEGER,\nBreweryName TEXT,\nCity TEXT,\nState TEXT,\nCountry TEXT,\nDescription TEXT,\nCaneSugar TEXT,\nCornSyrup TEXT,\nHoney TEXT,\nArtificialSweetener TEXT,\nCaffeinated TEXT,\nAlcoholic TEXT,\nAvailableInCans TEXT,\nAvailableInBottles TEXT,\nAvailableInKegs TEXT,\nWebsite TEXT,\nFacebookPage TEXT,\nTwitter TEXT,\nWholesaleCost REAL,\nCurrentRetailPrice REAL\n);\nCREATE TABLE rootbeer\n(\nRootBeerID INTEGER\nprimary key,\nBrandID INTEGER,\nContainerType TEXT,\nLocationID INTEGER,\nPurchaseDate DATE,\nforeign key (LocationID) references geolocation(LocationID),\nforeign key (LocationID) references location(LocationID),\nforeign key (BrandID) references rootbeerbrand(BrandID)\n);\nCREATE TABLE rootbeerreview\n(\nCustomerID INTEGER,\nBrandID INTEGER,\nStarRating INTEGER,\nReviewDate DATE,\nReview TEXT,\nprimary key (CustomerID, BrandID),\nforeign key (CustomerID) references customers(CustomerID),\nforeign key (BrandID) references rootbeerbrand(BrandID)\n);\nCREATE TABLE IF NOT EXISTS \"transaction\"\n(\nTransactionID INTEGER\nprimary key,\nCreditCardNumber INTEGER,\nCustomerID INTEGER,\nTransactionDate DATE,\nCreditCardType TEXT,\nLocationID INTEGER,\nRootBeerID INTEGER,\nPurchasePrice REAL,\nforeign key (CustomerID) references customers(CustomerID),\nforeign key (LocationID) references location(LocationID),\nforeign key (RootBeerID) references rootbeer(RootBeerID)\n);\n\nExternal knowledge: full name = First, Last; customers who have purchased at least one root beer refers to CustomerID > = 1; produced by AJ Stephans Beverages refers to BreweryName = 'AJ Stephans Beverages';\n\nQuestion: Please list the full names of the customers who have purchased at least one root beer produced by AJ Stephans Beverages.\n\nAnswer with only the SQL query in a ```sql block."
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT T1.First, T1.Last FROM customers AS T1 INNER JOIN `transaction` AS T2 ON T1.CustomerID = T2.CustomerID INNER JOIN rootbeer AS T3 ON T2.RootBeerID = T3.RootBeerID INNER JOIN rootbeerbrand AS T4 ON T3.BrandID = T4.BrandID WHERE T4.BreweryName = 'AJ Stephans Beverages'\n```"
+    }
+   ]
+  },
+  {
+   "line": 8693,
+   "id": "bird_train-5426",
+   "sha256_line": "5f247c96861c583834fa55214cada83a42436eb18fab5af2d27b833723f65d83",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Write a SQLite query that answers the question, given the database schema.\n\nDatabase schema:\nCREATE TABLE characters\n(\nmovie_title TEXT\nprimary key,\nrelease_date TEXT,\nhero TEXT,\nvillian TEXT,\nsong TEXT,\nforeign key (hero) references \"voice-actors\"(character)\n);\nCREATE TABLE director\n(\nname TEXT\nprimary key,\ndirector TEXT,\nforeign key (name) references characters(movie_title)\n);\nCREATE TABLE movies_total_gross\n(\nmovie_title TEXT,\nrelease_date TEXT,\ngenre TEXT,\nMPAA_rating TEXT,\ntotal_gross TEXT,\ninflation_adjusted_gross TEXT,\nprimary key (movie_title, release_date),\nforeign key (movie_title) references characters(movie_title)\n);\nCREATE TABLE revenue\n(\nYear INTEGER\nprimary key,\n\"Studio Entertainment[NI 1]\" REAL,\n\"Disney Consumer Products[NI 2]\" REAL,\n\"Disney Interactive[NI 3][Rev 1]\" INTEGER,\n\"Walt Disney Parks and Resorts\" REAL,\n\"Disney Media Networks\" TEXT,\nTotal INTEGER\n);\nCREATE TABLE IF NOT EXISTS \"voice-actors\"\n(\ncharacter TEXT\nprimary key,\n\"voice-actor\" TEXT,\nmovie TEXT,\nforeign key (movie) references characters(movie_title)\n);\n\nExternal knowledge: Robin Hood is the main character of the movie which refers to hero = 'Robin Hood'; movie refers to movie_title;\n\nQuestion: Which movie is the character Robin Hood in?\n\nAnswer with only the SQL query in a ```sql block."
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT movie_title FROM characters WHERE hero = 'Robin Hood'\n```"
+    }
+   ]
+  }
+ ],
+ "tools": [
+  {
+   "line": 18385,
+   "id": "xlam60k-40854",
+   "sha256_line": "996dc986934b02f608cea654c72cfddd08a0123428c71ce68cf43f16dd591073",
+   "messages": [
+    {
+     "role": "user",
+     "content": "You have access to the following functions (JSON specs):\n[{\"name\": \"get_trivia_fact\", \"description\": \"Fetches a trivia fact about a given number from the Numbers API.\", \"parameters\": {\"number\": {\"description\": \"The number for which to retrieve the trivia fact.\", \"type\": \"str\", \"default\": \"42\"}, \"fragment\": {\"description\": \"Whether to return the fact as a sentence fragment. Defaults to 'True'.\", \"type\": \"str, optional\", \"default\": true}, \"notfound\": {\"description\": \"Determines the behavior when a fact is not found for the specified number. Options are 'default', 'floor', or 'ceil'. Defaults to 'floor'.\", \"type\": \"str, optional\", \"default\": \"floor\"}, \"json\": {\"description\": \"Whether to return the result as JSON. Defaults to 'True'.\", \"type\": \"str, optional\", \"default\": true}}}, {\"name\": \"gethardquestion\", \"description\": \"Fetches the number of hard questions solved by a specified user on LeetCode using the RapidAPI service.\", \"parameters\": {\"username\": {\"description\": \"The LeetCode username of the user whose hard question count is to be retrieved.\", \"type\": \"str\", \"default\": \"mujtabah258\"}}}, {\"name\": \"random\", \"description\": \"Fetch a random treasure from the Uncovered Treasure API.\", \"parameters\": {\"callback\": {\"description\": \"Optional JSONP callback parameter. Default is None.\", \"type\": \"str, optional\", \"default\": \"\"}}}]\n\nUser request: Can you find a trivia fact about the number 13 and how many hard questions the LeetCode user 'problem_solver' has solved? I'm also interested in a random treasure from the Uncovered Treasure API.\n\nAnswer with only the function call(s) as a JSON list inside a ```json block, in this format: [{\"name\": \"<function name>\", \"arguments\": {\"<param>\": <value>}}]. Use one list item per call (several items if several calls are needed). Use exact function and parameter names from the specs."
+    },
+    {
+     "role": "assistant",
+     "content": "```json\n[{\"name\": \"get_trivia_fact\", \"arguments\": {\"number\": \"13\"}}, {\"name\": \"gethardquestion\", \"arguments\": {\"username\": \"problem_solver\"}}, {\"name\": \"random\", \"arguments\": {}}]\n```"
+    }
+   ]
+  },
+  {
+   "line": 17245,
+   "id": "xlam60k-5492",
+   "sha256_line": "91fffecb7b6d505803e767dc2f237f7f36b23bc9fadf67fa1da41a92f3d1f3d9",
+   "messages": [
+    {
+     "role": "user",
+     "content": "You have access to the following functions (JSON specs):\n[{\"name\": \"tour_rankings\", \"description\": \"Fetches the player rankings for a specific golf tour and season.\", \"parameters\": {\"tour_id\": {\"description\": \"The identifier for the particular golf tour.\", \"type\": \"int\", \"default\": \"2\"}, \"season\": {\"description\": \"The year representing the season of the golf tour.\", \"type\": \"int\", \"default\": \"2021\"}}}, {\"name\": \"get_matches_on_a_specific_date\", \"description\": \"Fetches the matches scheduled on a specific date, considering the provided UTC offset.\", \"parameters\": {\"date\": {\"description\": \"The date for which to query the matches, in the format 'YYYY-MM-DD'.\", \"type\": \"str\", \"default\": \"2022-11-22\"}, \"utc_offset\": {\"description\": \"The UTC offset to cater to the required timezone. Default is 8. Must be between -12 to 14.\", \"type\": \"int, optional\", \"default\": \"8\"}}}, {\"name\": \"competitions_matches\", \"description\": \"Retrieves the current matches for a specified league and season using the Zeus API.\", \"parameters\": {\"is_id\": {\"description\": \"The identifier for the league.\", \"type\": \"str\", \"default\": \"LI1\"}, \"year\": {\"description\": \"The season year to retrieve matches for. Defaults to '2021'.\", \"type\": \"str, optional\", \"default\": \"2021\"}, \"round\": {\"description\": \"The round number of the matches to retrieve. Defaults to '24'.\", \"type\": \"str, optional\", \"default\": \"24\"}}}]\n\nUser request: What are the matches for the Spanish La Liga in the 2020 season, round 15?\n\nAnswer with only the function call(s) as a JSON list inside a ```json block, in this format: [{\"name\": \"<function name>\", \"arguments\": {\"<param>\": <value>}}]. Use one list item per call (several items if several calls are needed). Use exact function and parameter names from the specs."
+    },
+    {
+     "role": "assistant",
+     "content": "```json\n[{\"name\": \"competitions_matches\", \"arguments\": {\"is_id\": \"LALIGA\", \"year\": \"2020\", \"round\": \"15\"}}]\n```"
+    }
+   ]
+  },
+  {
+   "line": 1224,
+   "id": "xlam60k-15816",
+   "sha256_line": "e8d726e879b4f1c49161c82b08ccb63be4c069bda45f39590a763b0836e5c95c",
+   "messages": [
+    {
+     "role": "user",
+     "content": "You have access to the following functions (JSON specs):\n[{\"name\": \"is_perfect_square\", \"description\": \"Checks if a number is a perfect square.\", \"parameters\": {\"num\": {\"description\": \"The number to check.\", \"type\": \"int\"}}}, {\"name\": \"probability_of_consecutive_rolls\", \"description\": \"Calculates the probability of rolling a specific value on a die consecutively for a given number of rolls.\", \"parameters\": {\"target_value\": {\"description\": \"The desired value to be rolled.\", \"type\": \"int\", \"default\": 6}, \"num_rolls\": {\"description\": \"The number of consecutive rolls.\", \"type\": \"int\", \"default\": 6}, \"num_sides\": {\"description\": \"The number of sides on the die. Defaults to 6.\", \"type\": \"int, optional\"}}}, {\"name\": \"mean_confidence_interval\", \"description\": \"Calculates the confidence interval for a sample mean.\", \"parameters\": {\"std_dev\": {\"description\": \"The standard deviation of the sample.\", \"type\": \"float\", \"default\": 0.95}, \"sample_size\": {\"description\": \"The size of the sample.\", \"type\": \"int\", \"default\": 0.95}, \"mean\": {\"description\": \"The mean of the sample.\", \"type\": \"float\"}, \"confidence\": {\"description\": \"The desired confidence level. Default is 0.95.\", \"type\": \"float, optional\"}}}]\n\nUser request: Determine if 25 is a perfect square and find the probability of rolling a 1 on a 20-sided die five times consecutively.\n\nAnswer with only the function call(s) as a JSON list inside a ```json block, in this format: [{\"name\": \"<function name>\", \"arguments\": {\"<param>\": <value>}}]. Use one list item per call (several items if several calls are needed). Use exact function and parameter names from the specs."
+    },
+    {
+     "role": "assistant",
+     "content": "```json\n[{\"name\": \"is_perfect_square\", \"arguments\": {\"num\": 25}}, {\"name\": \"probability_of_consecutive_rolls\", \"arguments\": {\"target_value\": 1, \"num_rolls\": 5, \"num_sides\": 20}}]\n```"
+    }
+   ]
+  },
+  {
+   "line": 24138,
+   "id": "xlam60k-32371",
+   "sha256_line": "e08a454733f84570b8782d9053218370dbcc55a6558b521700f39e1d730698de",
+   "messages": [
+    {
+     "role": "user",
+     "content": "You have access to the following functions (JSON specs):\n[{\"name\": \"school_detail\", \"description\": \"Fetch detailed information about a school using the encrypted school ID (sekolah_id_enkrip).\", \"parameters\": {\"sekolah_id_enkrip\": {\"description\": \"The encrypted ID of the school for which details are to be fetched. Default is '5DB43D89E6BFB0F76FBC'.\", \"type\": \"str\", \"default\": \"5DB43D89E6BFB0F76FBC\"}}}, {\"name\": \"get_score_by_id\", \"description\": \"Fetches a score by `score_id` from the FluentMe API, optionally scaling the score based on the given `scale` parameter.\", \"parameters\": {\"score_id\": {\"description\": \"The unique identifier of the score to fetch.\", \"type\": \"str\", \"default\": \"S38392182\"}, \"scale\": {\"description\": \"The maximum number of points for the recording and each word. Defaults to 90.\", \"type\": \"int, optional\", \"default\": \"90\"}}}, {\"name\": \"gettotalsolved\", \"description\": \"Fetches the total number of questions solved by the given LeetCode user.\", \"parameters\": {\"username\": {\"description\": \"The LeetCode username of the user whose solved questions are to be retrieved.\", \"type\": \"str\", \"default\": \"mujtabah258\"}}}, {\"name\": \"word_infos\", \"description\": \"Fetch detailed information about a word from the Master Dictionary API using the provided RapidAPI key.\", \"parameters\": {\"word\": {\"description\": \"The word to fetch information for.\", \"type\": \"str\", \"default\": \"hello\"}}}]\n\nUser request: What is the score for the ID '12345' on the FluentMe API, with a scale of 100?\n\nAnswer with only the function call(s) as a JSON list inside a ```json block, in this format: [{\"name\": \"<function name>\", \"arguments\": {\"<param>\": <value>}}]. Use one list item per call (several items if several calls are needed). Use exact function and parameter names from the specs."
+    },
+    {
+     "role": "assistant",
+     "content": "```json\n[{\"name\": \"get_score_by_id\", \"arguments\": {\"score_id\": \"12345\", \"scale\": 100}}]\n```"
+    }
+   ]
+  },
+  {
+   "line": 25929,
+   "id": "xlam60k-12025",
+   "sha256_line": "babad25879659aad492e2e07e73fcbecd44cb407124ba6d775d1a6e6499b0aa6",
+   "messages": [
+    {
+     "role": "user",
+     "content": "You have access to the following functions (JSON specs):\n[{\"name\": \"teams_detail\", \"description\": \"Fetch detailed information about a specific team using its team ID.\", \"parameters\": {\"teamid\": {\"description\": \"The unique identifier of the team for which details are needed. This ID can be obtained from various endpoints like /teams/search, /matches/detail, etc.\", \"type\": \"int\", \"default\": \"38\"}}}]\n\nUser request: I need information about the team with ID 54321, specifically their recent performance and roster details. Also, what about the team with ID 98765?\n\nAnswer with only the function call(s) as a JSON list inside a ```json block, in this format: [{\"name\": \"<function name>\", \"arguments\": {\"<param>\": <value>}}]. Use one list item per call (several items if several calls are needed). Use exact function and parameter names from the specs."
+    },
+    {
+     "role": "assistant",
+     "content": "```json\n[{\"name\": \"teams_detail\", \"arguments\": {\"teamid\": 54321}}, {\"name\": \"teams_detail\", \"arguments\": {\"teamid\": 98765}}]\n```"
+    }
+   ]
+  }
+ ]
+}
