@@ -14,40 +14,36 @@
 
 % The METAR constrained-decoding gate (Section 4.6) ran 2026-11-13/14 PT; numbers are from
 % results/analysis/gate_metar_schema.json. Headline under the frozen rule: Stands.
-\newcommand{\gatepending}{\textbf{\textcolor{red!70!black}{[GATE RESULT PENDING]}}}
 \newcommand{\ci}[2]{[#1,\allowbreak\,#2]}
 
 \title{Adapter, Example, or a Bigger Model?\\
 A Locked Five-Way Comparison for Adding Skills to a Small Frozen LLM}
 \author{Stephen J. Ronan, MD\\RonanLabs}
-\date{Draft v0, November 2026. Not for distribution.}
+\date{December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-When a small open model is weak at a narrow task, a practitioner can train a small adapter for it, prompt a bigger
-model, or fine-tune the whole model again. We compare these options directly. The system under test keeps an
-untouched Qwen3 model always on and routes a request to a rank-16 LoRA adapter only for domains where an adapter beat
-the base on development data. We measure it against five alternatives: the untouched base, the next model size up, a
-pooled fine-tune on the same data, a single model distilled from the adapters, and prompting with worked examples and
-thinking mode. The evaluation covers six standard domains, two sets of reworded prompts, a set of the same skills
-asked in other languages, fresh SQL and tool-calling tests, and three niche tasks. The main test was preregistered
-and frozen with a hash manifest before any test-split output existed; the follow-ups were designed after its results
-and locked the same way before their own outputs existed. We report the nulls with the wins. On standard prompts the
-4B library beats its base by 1.33 points \ci{0.74}{1.95} and a pooled fine-tune by 5.62 \ci{4.66}{6.58}, mostly because
-pooled training pulls the model below its untouched base. No primary hypothesis passes every component: on reworded
-prompts most comparisons are inconclusive, and the 4B library stays behind Qwen3-8B (non-inferiority inconclusive in
-bf16; at 4 bits it fails on the main test's reworded set).
-On a fresh 2,000-item Spider test the 4B library beats the untouched 8B by 6.65 points \ci{4.75}{8.52}, though a
-single pooled or distilled 4B model gets the same SQL gain. On METAR decoding a 4B adapter gets all 14 fields right on
-99.8\% of 1,000 reports, against 83.2\% for the best-prompted 8B and 88.9\% for Qwen3-32B with thinking, and it
-writes 143 output tokens per report where the 8B with worked examples and thinking writes 1,664. On MedCalc-Bench the result reverses:
-one worked example in the prompt lets the untouched 4B score 65.2\%, and few-shot prompting with thinking lets the
-8B score 79.8\%, both above the trained adapter's 58.7\%. In a locked follow-up with JSON-schema constrained decoding, no
-untouched 8B or 32B arm came within 2 points of the adapter: the best, 32B with thinking under the schema, scored
-89.6\% (adapter ahead by 10.2 points \ci{8.4}{12.2}) at 935 output tokens. Constrained arms without thinking matched
-the adapter's token count but scored 20.4\% to 66.2\%.
+When a small open model is weak at a narrow task, a practitioner can train an adapter, prompt a bigger model,
+turn on thinking mode, or fine-tune the whole model. The system under test keeps an untouched base always on
+and routes requests to a rank-16 LoRA adapter only where an adapter beat the base on dev data.
+On Qwen3 (1.7B, 4B vs 8B) we compare it with the base, next size up, pooled fine-tune, distilled model,
+worked examples, thinking mode and constrained decoding on six domains, reworded and translated prompts,
+fresh SQL and tool-calling sets and three niche tasks, and replicate the six-domain suite on IBM Granite 4.1
+(3B vs 8B). The main test was preregistered locally and hash-frozen before any test output existed;
+follow-ups were locked the same way. We report nulls with wins. On standard prompts the Qwen3-4B library beats
+its base by 1.33 \ci{0.74}{1.95} and pooled fine-tuning by 5.62 \ci{4.66}{6.58}, but no Qwen3 primary
+hypothesis passes every component, and it trails 8B. On Granite 4.1, 10 of 12 comparisons match Qwen3-4B
+within sampling error; the library beats distillation ($+2.37$ \ci{1.57}{3.19} on core, passing its hypothesis)
+but fails non-inferiority to 8B on reworded prompts ($-5.88$ \ci{-8.79}{-3.06}). On fresh Spider SQL the 4B
+library beats 8B by 6.65 \ci{4.75}{8.52}, as pooled and distilled 4B also do; grammar-constrained or
+execution-guided decoding does not close the gap. In exploratory runs, 4B thinking comes within a point on
+Spider and beats the library on BIRD SQL and tool calling at 10 to 25 times its output tokens; letting the
+adapter answer after base reasoning matches or slightly beats thinking alone. On METAR decoding a 4B
+adapter gets all 14 fields right on 99.8\% of 1,000 reports (143 tokens) vs 95.0\% (918 tokens) for 32B with
+thinking, rules and a JSON schema; base reasoning drops it to 38.2\%. On MedCalc-Bench one worked example
+lets untouched 4B beat its adapter.
 \end{abstract}
 
 \section{Introduction}
@@ -68,32 +64,44 @@ table, on prompts the adapters were not trained on, with tests written down befo
 measurement paper, not a new method.
 
 We study Qwen3 \citep{yang2025qwen3} at 1.7B and 4B, with 8B as the next size up and 14B and 32B as references on the
-niche tasks. Our contributions:
+niche tasks, and replicate the main six-domain comparison on IBM Granite 4.1 \citep{ibm2026granite41} at 3B versus 8B. Our contributions:
 
 \begin{itemize}
 \item A five-way comparison at two sizes (always-on base plus routed adapters, untouched base, pooled fine-tune,
-  distilled single model, next size up) on standard prompts, reworded prompts and multilingual mixed-skill prompts,
+  distilled single model, next size up) on standard prompts, reworded prompts and multilingual ``mixed-skill''
+  prompts (single-skill items, translated),
   with memory accounted for (Sections~\ref{sec:libvs}--\ref{sec:size}).
 \item Fresh SQL and tool-calling tests that separate a skill gain from a gain any single fine-tune also gets
   (Section~\ref{sec:fresh}).
 \item Three niche tasks with prompting baselines (few-shot, thinking, both) and a knowledge control. METAR decoding
-  favours the adapter; MedCalc reverses; the knowledge control favours size (Section~\ref{sec:niche}).
+  favours the adapter; MedCalc reverses; on the knowledge control size is not clearly better, and task adapters
+  lower the score (Section~\ref{sec:niche}).
 \item Nulls reported at the same level as wins: adapter rank 64 and 128 do not beat rank 16, self-distilled replay
   does not help a routed library, and a 4-bit 4B library fails to match a 4-bit 8B on reworded prompts
-  (Section~\ref{sec:nulls}).
+  (Sections~\ref{sec:size} and~\ref{sec:nulls}).
 \item A locked constrained-decoding gate for the METAR result, whose outcome decides how that result may be
   stated (Section~\ref{sec:gate}). Under its frozen rule the METAR result stands: the adapter leads the best
   constrained arm by 10.2 points \ci{8.4}{12.2}.
+\item An exploratory addendum, locked before its outputs, with the baselines reviewers asked for: the 4B base under
+  the same schema, METAR rules written into the prompt, grammar-constrained and execution-guided SQL, routed
+  few-shot and thinking on the main suite, and the library's own adapters combined with thinking
+  (Section~\ref{sec:addendum}).
+\item A locked second-family replication of the six-domain comparison on IBM Granite 4.1 (3B vs 8B), testing whether
+  the library's margins over the base, pooled fine-tuning, distillation and the next size up hold outside Qwen3
+  (Section~\ref{sec:granite}).
 \item Engineering findings that matter for anyone comparing models on 1--2 point gaps: batched greedy decoding is
   not repeatable without batch-invariant kernels, and small token caps silently truncate answers
   (Appendix~\ref{app:determinism}).
 \end{itemize}
 
-None of the primary hypotheses passes cleanly, so we offer the following as a working hypothesis for later tests,
+None of the Qwen3 primary hypotheses passes cleanly (on Granite 4.1 only the library-versus-distilled hypothesis passes all three sets), so we offer the following as a working hypothesis for later tests,
 not as a finding. Where the base has the knowledge but lacks a procedure (a strict output format, a decoding table),
-a small adapter may supply it; METAR is the clearest case, and it survives constrained decoding (Section~\ref{sec:gate}). Where one
-worked example can show the procedure, the example matched or beat training (MedCalc). Adapters did not add
-knowledge, and on our knowledge control they removed some.
+a small adapter may supply it; METAR is the clearest case, and it survives format-only constrained decoding (Section~\ref{sec:gate}). Where one
+worked example can show the procedure, the example matched or beat training (MedCalc). Where the base already
+has most of the skill (SQL, tool calling), thinking mode on the untouched base came within a point of the adapters
+on Spider and beat them on tool calling (exploratory), and the adapters' advantage there is output length: tens of
+output tokens per request instead of hundreds to a thousand. Adapters did
+not add knowledge, and on our knowledge control they removed some.
 
 \section{Related work}
 
@@ -134,7 +142,8 @@ pretrained knowledge is the superficial-alignment view of \citet{zhou2023lima}.
 \citep{willard2023outlines,dong2025xgrammar}. JSONSchemaBench measures how well engines and models follow schemas
 \citep{geng2025jsonschemabench}, and format restrictions can reduce reasoning quality \citep{tam2024speakfreely}.
 For SQL, grammar-constrained decoding \citep{scholak2021picard} and decomposed prompting \citep{pourreza2023dinsql}
-are the obvious non-training baselines; we ran neither. Constrained decoding is the main untested alternative to our
+are the obvious non-training baselines; the addendum (Section~\ref{sec:addendum}) runs grammar-constrained and
+execution-guided SQL, but not decomposed prompting. Constrained decoding is the main untested alternative to our
 METAR adapter, and Section~\ref{sec:gate} is designed to test it. On why one worked example can help so much, see
 \citet{min2022demonstrations}.
 
@@ -164,7 +173,10 @@ code, SQL and tools at 1.7B; SQL and tools at 4B (the 4B code adapter did not be
 multilingual-E5-small plus logistic regression, trained only on training-mixture prompts. \textbf{Pooled}: the same
 base fully fine-tuned on all six domains (learning rate $2\times10^{-5}$, 2 epochs). \textbf{Distilled}: the same
 base trained like pooled, but on the library's own greedy answers to the pooled prompts, matched to pooled by
-epochs (it therefore sees more tokens: 102.2M against 83.5M at 4B). \textbf{Replay library} (1.7B, secondary):
+epochs (it therefore sees more tokens: 102.2M against 83.5M at 4B). Only prompts of a routed domain reach an
+adapter, so at 4B only the SQL and tool-calling targets come from adapters; for math, code, translation and general
+prompts the distilled model is trained on the untouched base's own greedy answers (at 1.7B, code targets also come
+from an adapter). \textbf{Replay library} (1.7B, secondary):
 full fine-tuned specialists with 20\% replay data from the other five domains. \textbf{Next size up}: untouched
 Qwen3-8B. Full fine-tunes use AdamW ($\beta_2=0.95$, weight decay 0.01, clipping 1.0), 3\% warmup with cosine
 decay, 65,536 tokens per update, sequences up to 8,192 tokens, loss on assistant tokens only. Trained arms have three
@@ -185,21 +197,34 @@ distilled share it too, and the paraphrase sets are the clean test.
 \subsection{Serving and statistics}
 All scored generations use vLLM with batch-invariant kernels, greedy non-thinking decoding and 4,096 new tokens,
 on RTX PRO 6000 GPUs. The exception is the thinking conditions of Section~\ref{sec:niche}, which use Qwen3's
-recommended sampling (temperature 0.6, top-p 0.95, top-k 20), up to 16,384 new tokens and three sampling seeds. Differences use a paired item bootstrap (2,000 resamples
+recommended sampling (temperature 0.6, top-p 0.95, top-k 20), up to 16,384 new tokens and three sampling seeds;
+the addendum's thinking arms (Section~\ref{sec:addendum}) use the same settings with one or two seeds. Differences use a paired item bootstrap (2,000 resamples
 within benchmark, numpy seed 0) with 95\% percentile intervals. A ``beats'' test passes when the interval's low end
 is above 0; a non-inferiority test passes when it is above $-2.0$ points. A test fails when the interval's high end
 is below the bar and is inconclusive otherwise. A hypothesis passes only if all of its components pass. We apply no
 multiplicity correction and report every component. The $-2.0$ margin was fixed in the Part B preregistration and
-not changed after dev results were seen; we ran no margin sensitivity. The intervals resample items around a
+not changed after dev results were seen. In an exploratory check of the 40 locked non-inferiority tests at margins of
+0.5, 1.0 and 3.0 (same stored intervals, same conjunction rules), the gate headline stays ``Stands'' at every margin,
+and no Part B hypothesis reaches PASS at 0.5 or 1.0 (Appendix~\ref{app:sens}, Table~\ref{tab:margin}). The intervals resample items around a
 seed-averaged score, so they do not contain training-seed variance (seed standard deviations in development were
-0.3--0.8 points), and they do not cluster items by database or source.
+0.3--0.8 points), and they do not cluster items by database or source; Appendix~\ref{app:sens} repeats the headline
+tests with seeds and clusters resampled.
 
 \subsection{What was locked, and when}
 Part B (the main test) was frozen with a sha256 manifest of code, configs, router, preregistration, every test file
 and every test-arm weight file (195 entries) before any test-split generation. Part C (a fresh paraphrase set) was
-frozen the same way. Part D's follow-ups (A--F) were designed after the Part B and C results and an exploratory read
-of them; each was locked with its own manifest before any model output on its data existed. We call these ``locked
-follow-ups'', not preregistrations. All of these timestamps are local git and file records:
+frozen the same way. Part D's follow-ups (D-A to D-F; D-D and D-E are folded into Section~\ref{sec:nulls}) were designed after the Part B and C results and an exploratory read
+of them; each was locked with its own manifest before any model output on its data existed. The
+constrained-decoding gate (Section~\ref{sec:gate}) and the addendum (Section~\ref{sec:addendum}) were locked the
+same way, and the addendum's three amendments (B5; B6; and a revision after B6's first smoke test that added the
+two-stage arm and an answer-field fallback) were each frozen before any test output of the arms they added. The
+Granite 4.1 replication (Section~\ref{sec:granite}) was frozen in three stages (card before training, evaluation code
+before any Granite generation, and development-split choices and predictions before any test-split generation), with
+subsequent fixes logged in Appendix~\ref{app:deviations}. We call these ``locked
+follow-ups'', not preregistrations. Test-split isolation relied on a harness guard that refuses test generation or scoring without an explicit flag,
+and on the agents' instructions; the test files were readable on disk, so this was a procedural control, not access
+control. Building the reworded and translated test sets meant reading test prompts, before any model answered them.
+All of these timestamps are local git and file records:
 \emph{Preregistered locally; timestamps not externally verifiable.}
 
 \subsection{Memory}
@@ -233,7 +258,8 @@ Size & System & Core & Para & Para2 & Mixed \\
 \bottomrule
 \end{tabular}
 \caption{Test-split composites (0--100). Trained systems are means over three seeds. Para has 590 items, Para2 1,562,
-Mixed 1,350. Sources: \texttt{partb\_test\_embed-lr.json}, \texttt{partc\_embed-lr.json}.}
+Mixed 1,350. Differences in the text are computed before rounding, so they can differ by 0.1 from differences of
+the rounded entries. Per-benchmark scores are in Appendix~\ref{app:tables}. Sources: \texttt{partb\_test\_embed-lr.json}, \texttt{partc\_embed-lr.json}.}
 \label{tab:main}
 \end{table}
 
@@ -253,7 +279,12 @@ component passed on the same set.
 Against the distilled single model the library is not clearly better. At 4B it is $+0.80$ \ci{-0.05}{1.62} on core
 (inconclusive) and passes non-inferiority on the other sets; at 1.7B the distilled model is slightly ahead on core
 ($-0.39$ \ci{-1.18}{0.36}). Distilling the library's answers into one model recovers most of the library's gain
-without the routing.
+without the routing. At 4B this is mostly self-distillation: only SQL and tools route to adapters, so on the other
+four domains the distilled model is trained on the untouched base's own outputs.
+
+Per benchmark (Appendix~\ref{app:tables}), the 4B library's gains come from SQL. The tools adapter, chosen on dev,
+scores slightly below the untouched base on core BFCL (93.9 against 94.2) and on both reworded tool sets (89.6
+against 92.7 and 85.4 against 89.2), which is much of why the library's para2 gain over its base is near zero.
 
 The only arm to pass every component of its hypothesis is the secondary 1.7B replay library, under Part C's
 locked rule that a fresh reworded set replaces the Part B reworded components ($+0.56$ \ci{-0.83}{2.02} against
@@ -263,7 +294,10 @@ pooled, non-inferior). It is also the most expensive arm in memory (three full s
 Routing is not the bottleneck. On the test split the embedding router sent 100\% of BIRD items and 100\% of BFCL
 items to the right adapter, and oracle routing changed composites by at most about 0.3 points in every analysis. The
 router is least accurate on MMLU-Pro (71\%) and reworded translation items (9\%). A miss there sends the request to
-the untouched base unless the router predicts SQL or tools, in which case an adapter answers it.
+the untouched base unless the router predicts SQL or tools, in which case an adapter answers it. At 4B that never
+happened on any test set: no item from a domain without an adapter reached the SQL or tools adapter, so the 4B
+library's scores on math, code, translation and general items equal the base's (Appendix~\ref{app:tables},
+Table~\ref{tab:router}). At 1.7B, 52 of 10,233 such core items went to the code adapter.
 
 \begin{table}[t]
 \centering
@@ -318,6 +352,10 @@ is not equivalence), passes on the multilingual set ($+2.53$ \ci{0.53}{4.69}), a
 sets ($-2.51$ \ci{-5.25}{0.48} and $-1.57$ \ci{-3.45}{0.33}). At matched memory a small library is close to a larger
 model on standard phrasing and behind it, inconclusively or worse, on reworded phrasing.
 
+At 1.7B the next size up is the untouched Qwen3-4B, and it beats the 1.7B library on every set
+(Table~\ref{tab:main}): core 65.2 against 57.1, para 61.1 against 51.6, para2 63.3 against 51.7 and mixed 65.0
+against 57.3. These are composites, not locked tests.
+
 \subsection{Fresh SQL and tool calling}
 \label{sec:fresh}
 
@@ -339,7 +377,8 @@ Qwen3-8B AWQ & 66.8 & 76.1 \\
 \bottomrule
 \end{tabular}
 \caption{Part D-B, fresh test sets (execution accuracy for SQL, BFCL scoring for tools). Spider items whose
-questions appear in our training data were removed before the lock (1,055 candidates dropped). Source:
+questions appear in our training data were removed before the lock (1,055 candidates dropped). Differences in the
+text are computed before rounding. Source:
 \texttt{partd\_b\_embed-lr.json}.}
 \label{tab:fresh}
 \end{table}
@@ -350,10 +389,12 @@ The router sent every item to the right adapter. The 4B library beats the untouc
 \ci{4.75}{8.52} ($n=2{,}000$) and the AWQ 8B by 7.30 \ci{5.43}{9.17}, and it passes the locked non-inferiority test
 against 8B on BFCL live tool calls ($+2.09$ \ci{0.18}{3.97}; the interval also excludes 0). Two caveats limit what this shows. First, Spider's training split is in our SQL
 training data, so these are in-distribution questions over unseen databases, not a new task. Second, a single 4B
-model gets the same SQL gain: pooled 75.1 and distilled 74.5 against the library's 74.1. Third, we ran no
-constrained or execution-guided SQL baseline. On a fresh set inside one
-domain, the library's advantage is not a bigger gain; it is that the base is untouched for everything else
-(Section~\ref{sec:libvs}).
+model gets the same SQL gain: pooled 75.1 and distilled 74.5 against the library's 74.1. Decoding-time alternatives
+for the untouched models do not close the gap: a per-database SQL grammar and execution-guided selection over five
+samples move the untouched 8B only to 67.55 and 67.95, and the library stays ahead of both
+(Section~\ref{sec:addendum}). Thinking mode on the untouched 4B comes within a point of the library on Spider (73.15
+against 74.1, inconclusive) and beats it on BFCL, at 10 to 25 times the output tokens (Section~\ref{sec:addendum}). On a fresh set inside one domain, the library's
+advantage is not a bigger gain; it is that the base is untouched for everything else (Section~\ref{sec:libvs}).
 
 \subsection{Nulls: replay, self-distillation and adapter rank}
 \label{sec:nulls}
@@ -403,7 +444,7 @@ Sources: \texttt{partd\_c.json}, \texttt{partd\_f.json}.}
 \centering
 \includegraphics[width=\linewidth]{figures/f1_accuracy_vs_tokens.pdf}
 \caption{Accuracy against mean output tokens per item. On METAR the adapter sits alone in the top-left corner: no
-prompted untouched model reaches it at any token budget we tried. On MedCalc, few-shot prompting reaches it at a
+prompted untouched model reaches it under any prompting or thinking condition we tried. On MedCalc, few-shot prompting reaches it at a
 similar budget, and few-shot prompting with thinking passes it at about four times the tokens.}
 \label{fig:f1}
 \end{figure}
@@ -413,14 +454,26 @@ Part D-C added three tasks Qwen is unlikely to have trained on heavily, all from
 stations disjoint, truth from a deterministic decoder cross-checked against an independent parser on 9,300 reports),
 MedCalc-Bench v1.2 (patient note to a clinical calculation; 1,100 official test items, training notes shared with
 test removed) and Pre-Flight, an aviation knowledge multiple-choice test with no training split, as a knowledge
-control. Part D-F then gave the untouched models a fair chance: worked examples, thinking mode, and both.
+control. The METAR adapter is trained on 8,000 reports from 265 stations (test: 1,000 reports from 73 other
+stations); the MedCalc adapter on 9,827 official training notes, with the dataset's step-by-step explanation followed
+by the answer as the target. Both use the Part B LoRA recipe (rank 16, learning rate $2\times10^{-4}$, 2 epochs,
+three seeds). Part D-F then gave the untouched models a fair chance: worked examples, thinking mode, and both.
 Table~\ref{tab:niche} and Figure~\ref{fig:f1} show the results.
 
 \paragraph{METAR favours training.} The 4B adapter gets all 14 fields right on 99.8\% of reports. The best untouched
 8B condition, five worked examples plus thinking, reaches 83.2\%: the adapter is ahead by 16.67 points
 \ci{15.00}{18.47}. Qwen3-32B with thinking reaches 88.9\% (adapter ahead by 10.93 \ci{9.07}{13.00}). Even the 1.7B
 adapter beats the best 8B by 15.93 \ci{14.23}{17.73}. The adapter writes 143 output tokens per report; 8B with
-examples and thinking writes 1,664 (11.6 times as many) and 32B with thinking writes 937. The untouched models'
+examples and thinking writes 1,664 (11.6 times as many) and 32B with thinking writes 937.
+Output is not the whole bill. The adapter reads 596 prompt tokens per report; the five worked examples alone are
+3,677 tokens, and the 8B five-shot thinking arm reads 4,269. Counting prompt and output, that arm uses 8.0 times the
+adapter's tokens per report (5,933 against 739) and, at twice the parameters, about 16.5 times the forward FLOPs
+(approximating dense forward FLOPs as $2NT$ for $N$ parameters and $T$ tokens). The examples are a fixed 3,706-token prefix shared by every report, so a
+prefix cache removes most of that prompt cost; the FLOPs ratio is then 6.4. Zero-shot 32B with thinking uses 2.1
+times the adapter's tokens and 17.0 times its FLOPs. Prompt counts are tokenizer counts (Qwen3 tokenizer and chat
+template), not server-reported usage. Without thinking, 32B scores
+38.5\% zero-shot; with five worked examples, an arm run only on the gate's serving path (Section~\ref{sec:gate}), it
+scores 67.6\%, still far below the adapter. The untouched models'
 errors are not only format: the zero-shot 8B writes times as ``0355'' instead of ``03:55'', and accepting that
 lifts it only from 2.1\% to 18.5\%; the remaining misses are flight category, temperature and dewpoint, and wind
 direction. The thinking rows are sampled (temperature 0.6, three seeds; one 8B thinking seed was paused and resumed
@@ -485,10 +538,12 @@ prompted models are already inside valid JSON (wrong flight category, temperatur
 is not expected to fix them, and a pass would mean that formatting is not the explanation, not that no non-training
 method could match the adapter. A schema that encodes the flight-category rule, a 4B-plus-schema arm and the
 deterministic decoder itself are not in the gate (the decoder produced the labels, so it scores 100 by construction).
+The addendum (Section~\ref{sec:addendum}) adds the 4B-plus-schema arm and a prompt that states the decoder's rules.
 
 \emph{Result.} The run used 2.51 GPU-hours on one RTX PRO 6000. Parity held (1,000 of 1,000 outputs identical to
 the stored zero-shot 8B run), and every non-truncated schema-arm output parsed, validated and carried no fence (one
-truncation in 1,000 for 32B with thinking). Three deviations were logged, none of which changed an arm, prompt, schema or
+truncation in 1,000 for 32B with thinking). Three deviations were logged, including a development-smoke stop rule on calm-wind nulls that fired for the
+zero-shot arms and was cleared after checking that the grammar accepts null; none changed an arm, prompt, schema or
 test (Appendix~\ref{app:deviations}). Table~\ref{tab:gate} gives the scores.
 
 \begin{table}[t]
@@ -508,8 +563,11 @@ System (METAR test, $n=1{,}000$) & All fields (\%) & No schema & Tokens/item \\
 \bottomrule
 \end{tabular}
 \caption{Constrained-decoding gate. Schema arms use XGrammar with schema v1. ``All fields'': all 14 fields exact.
-``No schema'': the same system on the same server without the schema. $^\dagger$Part F runs on another Station
-without a reasoning parser.}
+``No schema'': the same system on the same server without the schema. The gate ran on its own serving path
+(Appendix~\ref{app:deviations}, gate entry 1), and byte-for-byte parity with the earlier runs was tested only for
+zero-shot 8B. So 32B zero-shot without the schema scores 38.6 here and 38.5 in Table~\ref{tab:niche}; the
+different serving path is the likely reason.
+$^\dagger$Part D-F runs on another GPU host without a reasoning parser.}
 \label{tab:gate}
 \end{table}
 
@@ -521,17 +579,232 @@ or 32B arm came within 2 points of the adapter. The schema itself helped only wh
 8B gains 18.30 \ci{15.90}{20.70}, almost all from the time format, while the other same-server differences lie
 between $-1.40$ and $+1.20$ points. Tokens: constrained arms without thinking write about as many tokens as the
 adapter (0.97 to 1.11 times) and trail it by 33 to 79 points; the best constrained arm writes 935 tokens, 6.5 times
-the adapter's. Because every constrained arm is more than 2 points behind, the token comparison that matters remains
+the adapter's. On total tokens the five-shot constrained arms use 5.95 times the adapter's (4,398 against 739),
+because of the examples in the prompt; with the shared 3,691-token prefix cached their FLOPs are 2.0 (8B) and 8.2
+(32B) times the adapter's. Because every constrained arm is more than 2 points behind, the token comparison that matters remains
 the one against thinking, and we label it that way. Every arm landed in its predicted range.
+
+\subsection{Addendum: cheaper alternatives and thinking (exploratory)}
+\label{sec:addendum}
+Reviewers of an earlier draft asked for baselines the locked parts did not run. We wrote them into one more locked
+specification after every result above was known, froze it with a sha256 manifest before any of its outputs existed, and ran
+it on two RTX PRO 6000s with the serving settings of the gate. Blocks B1 to B4 ask whether a cheaper non-training
+method closes a gap the library opened; B5 repeats seven arms on the second GPU and reruns every sampled arm at a
+second sampling seed; B6, added by amendment after the B1 to B5 results were known and frozen before its own
+outputs, combines the library's adapters with thinking. Every result here is exploratory, and no locked verdict
+above changes because of it. Each comparison is $d$ = library (or adapter) minus arm, with fixed wording and the
+2-point margin: ``arm ahead'' if the interval lies below 0, ``matched'' if its high end is below 2.0 (``matched,
+library ahead'' if it also excludes 0), ``library ahead'' if its low end is above 0 otherwise, and no direction word
+otherwise. B6 reverses the roles: its differences are the B6 system minus its reference (library, adapter or 4B
+thinking), so a positive value favours the B6 system, and the same wording is applied with the B6 system as the
+comparator.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrr}
+\toprule
+System (routed items get\ldots) & Core & Para2 & Spider & BFCL & Tokens/routed item \\
+\midrule
+4B library (adapter, thinking off; locked) & 66.55 & 63.50 & 74.10 & 78.87 & 42--70 \\
+Untouched 4B (base; locked) & 65.22 & 63.33 & 63.50 & 74.61 & -- \\
+\midrule
+4B five-shot (B3) & 64.90 & 62.78 & 64.95 & 77.01 & 35--65 \\
+4B thinking (B3, seed 0) & 67.58 & 65.96 & 73.15 & 81.89 & 474--1,032 \\
+8B five-shot (B3) & 68.14 & 66.52 & 67.95 & 78.87 & 35--58 \\
+8B thinking (B3, seed 0) & 69.64 & 68.54 & 73.00 & 81.58 & 533--1,194 \\
+\midrule
+Adapter with thinking on (B6, switch) & 66.22 & 64.44 & 67.47 & 82.51 & 180--364 \\
+4B thinks, adapter answers (B6, two-stage) & 67.69 & 66.32 & 75.28 & 82.71 & 519--1,070 \\
+\bottomrule
+\end{tabular}
+\caption{Addendum B3 and B6 (exploratory). Items the frozen router sends to SQL or tools get the row's system; every
+other item keeps the untouched model's locked output (the 8B rows use the untouched 8B there). Core and Para2 are
+composites, Spider and BFCL are the Part D-B sets. Adapter rows are means over the three adapter training seeds.
+Tokens: mean output tokens per routed item, reasoning included, range over the four sets (five-shot prompts are
+longer; this counts output only). Two-stage counts the full first-stage completion plus the adapter's answer, not the
+second prefill of the reasoning. Sources: \texttt{addendum\_b3.json}, \texttt{addendum\_b6.json},
+\texttt{addendum\_tokens.json}.}
+\label{tab:addendum}
+\end{table}
+
+\paragraph{METAR: the same base under the schema, and the rules in the prompt (B1, B4).} The untouched 4B under the
+gate's schema scores 4.0\% zero-shot, 38.0\% five-shot and 62.3\% five-shot with thinking (seed 0). The adapter on
+the same base is ahead of the best of these by 37.53 points \ci{34.63}{40.47} (station-cluster bootstrap
+\ci{32.81}{42.52}). B4 appends a one-page statement of the reference decoder's rules (group order, calm and variable
+wind, visibility fractions, ceiling, flight-category thresholds) to the zero-shot prompt, under the same schema. The
+rules help every model: 4B 12.4\%, 8B 24.9\%, 32B 56.1\%, and 32B with thinking 95.0\% at 918 output tokens, above
+its predicted range of 88 to 94. That is the closest any untouched arm came, and the adapter is still ahead by 4.83
+\ci{3.53}{6.27} (cluster \ci{3.14}{6.78}). The closest untouched arm we ran used a model eight times larger, 918
+output tokens (6.4 times the adapter's) and a hand-written rule page. The rules were combined with thinking only at
+32B, zero-shot; rules with thinking at 4B or 8B, or rules with worked examples, were not run.
+
+\paragraph{SQL: grammar-constrained and execution-guided decoding (B2).} On the 2,000 Spider items, a per-database
+SQL grammar (XGrammar; it accepts all 2,000 gold queries) changes the untouched models little: 4B 63.5 to 64.0, 8B
+67.45 to 67.55. Execution-guided selection (keep the greedy query if it executes, otherwise take a majority vote over
+the result sets of five samples) gives 64.8 and 67.95. The library is ahead of every untouched arm, by 6.15
+\ci{3.13}{9.13} against the best (8B execution-guided; database-cluster bootstrap). The same selection on top of the
+library gives 75.28, and the grammar leaves the library's score unchanged (74.1).
+
+\paragraph{Routed few-shot and thinking (B3).} Here the untouched model answers the library's routed items, either
+with five worked examples from the adapters' own training data or with thinking mode (Table~\ref{tab:addendum}).
+Five-shot prompting does not reach the library: the library is ahead on core (1.65 \ci{1.02}{2.24}), Spider (9.15
+\ci{7.12}{11.12}) and BFCL (1.86 \ci{0.21}{3.46}), and matched on para2. Thinking does. The untouched 4B with
+thinking is ahead of the library on core ($d=-1.04$ \ci{-1.66}{-0.41}), para2 ($-2.46$ \ci{-3.56}{-1.34}) and BFCL
+($-3.02$ \ci{-4.98}{-1.16}), with no direction on Spider ($+0.95$ \ci{-0.87}{2.75}); the 8B with thinking is ahead on
+the same three sets. The price is output: the library writes 42 to 70 tokens per routed item, the 4B with thinking
+474 to 1,032, 10 to 25 times as many. Inside the composites the thinking gain is on BIRD, the harder SQL set: on core
+BIRD the 4B with thinking scores 51.9 against the library's 47.8, and on reworded BIRD 53.3 against 45.4
+(Appendix~\ref{app:sens}, Table~\ref{tab:addendum-perbench}). On Spider, whose training split is in the adapter's
+data, the library holds level.
+
+\paragraph{Adapters with thinking (B6).} If thinking helps the untouched 4B, does it help the adapters? B6 ran each
+adapter domain with all three training seeds in two arms, using the B3 thinking settings and the library's own
+prompts. \emph{Switch}: the adapter itself is served with thinking on. The adapters were never trained to think, and
+they respond differently. The SQL adapter writes no reasoning at all on 1,947 of 2,000 Spider items (we score its
+answer wherever the parser put it; Appendix~\ref{app:deviations}) and loses 6.63 points \ci{-7.60}{-5.67} against the
+library; the tools adapter does reason (364 tokens per item on BFCL) and gains 3.64 \ci{2.06}{5.21}; the METAR adapter
+reasons (676 tokens) and falls from 99.8\% to 92.5\% ($-7.30$ \ci{-8.47}{-6.17}). The switch arm changes more
+than thinking: the chat template drops the empty reasoning block the adapters saw in training, and decoding is
+sampled instead of greedy, so the SQL adapter's loss without any reasoning is a template-and-sampling effect we did
+not separate. \emph{Two-stage}, added by a
+second amendment after the first B6 smoke test showed the SQL adapter would not think: the untouched 4B writes its
+thinking trace exactly as in B3, and the adapter, given that reasoning as the start of its own reply, writes the
+answer greedily. The first stage reproduced the B3 outputs on every one of the 5,126 routed items. On SQL and tools, no
+other 4B arrangement we ran scored higher (the library with execution-guided selection ties it on Spider), though
+most margins are small and two-stage is a post-hoc arm with one sampling seed. Against 4B thinking it is matched on core ($+0.10$ \ci{-0.20}{0.42}) and para2 ($+0.36$ \ci{-0.04}{0.80}),
+ahead on Spider ($+2.13$ \ci{1.18}{3.07}), and matched with two-stage ahead on BFCL ($+0.83$ \ci{0.05}{1.65}).
+Against the library it is 1.14 to 3.84 points higher on core, para2 and BFCL (every interval above 0), with no
+direction on Spider ($+1.18$ \ci{-0.43}{2.90}). Most of that gain over the library is
+the thinking trace, which it pays for in full (519 to 1,070 tokens per routed item). On METAR, two-stage collapses to
+38.2\% ($-61.60$ \ci{-64.47}{-58.60} against the adapter alone), at 2,040 output tokens per report. Its outputs are
+well-formed (0.2\% fail to parse); the errors fall on the fields the untouched 4B itself gets wrong (time correct on
+79.8\% of reports, wind direction 76.6\%, ceiling 84.0\%, flight category 81.7\%). The pattern is consistent with
+the adapter following the base model's mistaken reasoning instead of its own procedure.
+
+\paragraph{Robustness (B5).} The seven repeated arms (one schema arm, five greedy SQL arms including the three adapter
+seeds, and one thinking arm) gave byte-identical outputs on every test item on the second GPU. Rerunning all 17 sampled arms at sampling seed 1
+changed no B1 to B4 wording; for example the B4 gap is 4.13 \ci{2.87}{5.47} at seed 1. B6 used one sampling seed
+for the thinking traces.
+
+\paragraph{What the addendum shows.} Where the untouched base already has most of the skill, as with SQL and tool
+calling, thinking mode buys about as much accuracy as the adapters, or more, and the adapters' case is output
+length. Where
+only the adapter knows the procedure, as with METAR, the adapter alone beats every arm we ran, and adding reasoning
+from a model that does not know the domain hurts it. Adapters trained to reason in their own domain are the obvious
+next test, and we did not run it.
+
+\subsection{Second model family: Granite 4.1 (locked follow-up)}
+\label{sec:granite}
+To test whether the main six-domain pattern is specific to Qwen3, we ran a locked replication of Part B on IBM
+Granite 4.1 \citep{ibm2026granite41}: post-trained \texttt{granite-4.1-3b} against \texttt{granite-4.1-8b}. Both are
+dense text-only models with the same LoRA target modules as Qwen3, but a different architecture (fixed embedding,
+residual, attention and logit multipliers, no QK-norm, and no thinking mode). The training data
+(six domains, 353,238 pooled rows), frozen embedding router, evaluation splits (core, para, mixed), RTX PRO 6000
+batch-invariant serving, scorers and paired bootstrap rules were unchanged. Only what the model family required was
+adapted, locked in three stages before training, before evaluation and before test generation: Granite's chat
+template and end-of-turn token, Granite's logit scaling in the trainer loss, per-mixture tokens-per-update chosen to
+match Part B's planned optimizer step counts exactly, a dev learning-rate check (pooled $2\times10^{-5}$ by the
+0.5-point tie rule; LoRA $4\times10^{-4}$, ahead of $2\times10^{-4}$ by 1.24 points on dev SQL/tools), dev route
+selection over 200 half-splits, and self-distilled targets regenerated from Granite (351,428 of 353,238 kept, 0.51\%
+dropped). Dev cross-validation routed the same two domains as Qwen3-4B: SQL (share 1.00) and tools (0.97), with
+code at 0.17 and the other three domains at 0.00. At batch 1 and 8,192 tokens, the 3B library uses 8.07\,GB against
+18.93\,GB for 8B (ratio 0.427), a stricter serving-memory step than Qwen3's 0.568 (3B to 8B vs 4B to 8B). Every scored
+Granite arm and distillation teacher was served as a merged checkpoint; FP8 Granite with LoRA failed the serving
+smoke and was dropped (Appendix~\ref{app:deviations}).
+
+\emph{Scope boundary.} Granite was tested on the main six-domain suite (core, para, mixed) only. Para2, Spider, BFCL
+live, METAR, MedCalc, Pre-Flight and thinking arms were not run. Because Para and Mixed were written by Qwen models,
+those sets are cross-family text for Granite.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrrr}
+\toprule
+System (Granite 4.1) & Core & Para & Mixed \\
+\midrule
+3B base (untouched) & 63.5 & 61.0 & 64.9 \\
+3B pooled fine-tune & 59.6 & 60.0 & 64.8 \\
+3B distilled & 62.3 & 61.1 & 64.7 \\
+3B LoRA library (SQL, tools) & 64.7 & 62.2 & 67.2 \\
+3B all-six LoRA library (secondary) & 60.6 & 60.5 & 64.2 \\
+3B base-init pooled (secondary, 1 seed) & 58.1 & 58.5 & 63.7 \\
+Granite-8B (untouched) & 67.4 & 68.1 & 70.8 \\
+\bottomrule
+\end{tabular}
+\caption{Granite 4.1 test-split composites (0--100; three training seeds except bases and base-init pooled).
+Differences in the text and Table~\ref{tab:granite-did} are computed before rounding. Source:
+\texttt{v1\_test\_embed-lr.json}.}
+\label{tab:granite}
+\end{table}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lllrlrlrl}
+\toprule
+Hyp. & Component & Set & Granite & 95\% CI & V & Qwen3-4B & V & Diff-in-Diff (95\% CI) \\
+\midrule
+H1-G & lib $>$ base & core & $+1.22$ & \ci{0.59}{1.81} & P & $+1.33$ & P & $-0.11$ \ci{-0.97}{0.77} \\
+ & & para & $+1.27$ & \ci{-0.46}{2.93} & I & $+2.09$ & P & $-0.82$ \ci{-3.20}{1.44} \\
+ & & mixed & $+2.28$ & \ci{0.67}{3.81} & P & $+4.25$ & P & $-1.97$ \ci{-4.06}{0.31} \\
+ & lib $>$ pooled & core & $+5.05$ & \ci{4.16}{5.96} & P & $+5.62$ & P & $-0.57$ \ci{-1.94}{0.78} \\
+ & lib $\geq$ pooled $-2$ & para & $+2.24$ & \ci{0.06}{4.54} & P & $-0.72$ & I & $+2.96$ \ci{-0.23}{6.30} \\
+ & & mixed & $+2.38$ & \ci{0.84}{3.95} & P & $+1.44$ & P & $+0.94$ \ci{-1.19}{3.02} \\
+\midrule
+H3-G & lib $>$ distilled & core & $+2.37$ & \ci{1.57}{3.19} & P & $+0.80$ & I & $+1.57$ \ci{0.34}{2.75}$^*$ \\
+ & lib $\geq$ distilled $-2$ & para & $+1.09$ & \ci{-1.00}{3.16} & P & $+1.11$ & P & $-0.02$ \ci{-2.86}{2.97} \\
+ & & mixed & $+2.48$ & \ci{0.99}{3.88} & P & $+2.55$ & P & $-0.06$ \ci{-2.02}{2.02} \\
+\midrule
+H2-G & lib $\geq$ 8B $-2$ & core & $-2.74$ & \ci{-3.80}{-1.70} & I & $-1.40$ & I & $-1.34$ \ci{-2.89}{0.16} \\
+ & & para & $-5.88$ & \ci{-8.79}{-3.06} & F & $-3.56$ & I & $-2.33$ \ci{-6.44}{1.74} \\
+ & & mixed & $-3.61$ & \ci{-5.58}{-1.50} & I & $+1.17$ & P & $-4.78$ \ci{-7.64}{-1.75}$^*$ \\
+\bottomrule
+\end{tabular}
+\caption{Cross-family replication (Granite 4.1 3B vs Qwen3-4B; P = PASS, I = INCONCLUSIVE, F = FAIL).
+Diff-in-Diff is Granite minus Qwen3-4B with a 95\% paired-within-family bootstrap interval; $^*$ marks the 2 of 12
+components whose interval excludes 0. Source: \texttt{v1\_test\_embed-lr.json}.}
+\label{tab:granite-did}
+\end{table}
+
+Tables~\ref{tab:granite} and~\ref{tab:granite-did} give the results. The main pattern holds across families: on 10 of
+the 12 components, the Granite-minus-Qwen3 difference-in-differences interval includes 0. Like Qwen3-4B, the Granite
+3B library beats its base on core ($+1.22$ \ci{0.59}{1.81}) and mixed ($+2.28$ \ci{0.67}{3.81}) and beats pooled
+fine-tuning on core ($+5.05$ \ci{4.16}{5.96}) and on both shifted sets; H1-G is inconclusive overall because library
+minus base on para crosses zero ($+1.27$ \ci{-0.46}{2.93}). Two secondary arms reinforce the routing lesson: routing
+all six domains to adapters drops core from 64.7 to 60.6 (below the 63.5 base), and pooling from the non-instruct
+base drops further to 58.1.
+
+The two family differences are clear in the routed-versus-unrouted split. First, H3-G passes every component, the
+only primary hypothesis in either family to do so: on core the Granite library beats its distilled model by $+2.37$
+\ci{1.57}{3.19} (diff-in-diff $+1.57$ \ci{0.34}{2.75} over Qwen3-4B's $+0.80$). That gain sits entirely in the four
+unrouted domains ($+3.93$ \ci{2.78}{5.04}; routed domains $-0.75$ \ci{-1.85}{0.34}), where self-distillation lost
+more of the base model's accuracy on Granite than on Qwen3. Second, H2-G fails on para ($-5.88$ \ci{-8.79}{-3.06})
+and falls further behind 8B on mixed (diff-in-diff $-4.78$ \ci{-7.64}{-1.75}). On routed domains the 3B library is
+level with 8B on core ($+1.09$ \ci{-0.96}{2.98}) and mixed ($+0.22$ \ci{-3.17}{3.56}), so the deficit comes from the
+unrouted domains ($-4.65$ on core, $-7.17$ on para, $-7.44$ on mixed), reflecting the larger base gap between
+Granite 3B and 8B.
 
 \section{Discussion}
 
 A practical rule is consistent with these results, though none of them establishes it. If one worked example can
 show the procedure, as with a named MedCalc calculator, try the example first: it matched or beat training here. If
 the procedure is too large for an example, as with METAR's decoding table, a small adapter beat every prompted
-untouched model we tried, with or without constrained decoding. On a fresh SQL set any 4B fine-tune (library,
-pooled or distilled) beat the untouched 8B, so that result supports fine-tuning, not routing in particular. Adapters
-did not supply knowledge.
+untouched model we tried, with or without constrained decoding, and even with its rules written into the prompt
+(Section~\ref{sec:addendum}). On a fresh SQL set any 4B fine-tune (library, pooled or distilled) beat the untouched
+8B, so that result supports fine-tuning, not routing in particular. Adapters did not supply knowledge.
+
+Thinking mode changes the cost picture more than the accuracy picture. On SQL and tool calling the untouched 4B with
+thinking came within a point of the library on Spider and beat it on tool calling, and an exploratory post-hoc arm
+that let the base think and the adapter answer matched or slightly beat thinking alone; but both write hundreds to a thousand output tokens per request where the adapter alone writes tens. A deployment that
+can afford the thinking trace gets most of its SQL and tool accuracy from thinking, not from the adapter. One that
+cannot gets within about one to four points of it at a tenth to a twenty-fifth of the output tokens. On METAR the
+order reverses: thinking with the adapter switched on cost 7.3 points, and the base model's reasoning cost 61.6. The
+adapters were not trained to reason, so these results say how untrained adapters combine with thinking, not how well
+adapters trained to think would do.
 
 The always-on base matters more than the adapters. Every arrangement that replaced the base everywhere (pooled
 fine-tuning, merged specialists, a specialist used for every request) lost skills the base already had. In an
@@ -539,13 +812,19 @@ exploratory read of the 1.7B dev results, the code adapter applied to every requ
 and the composite from 55.3 to 48.2, while the same adapter behind the router left math untouched. Routing is what
 makes adapters safe, and a cheap router is enough when the domains are distinct.
 
-A distilled single model is the strongest competitor we tested. It got the library's SQL gain on Spider and tied the
-library on most sets. When the domain list is fixed, distilling may be the simpler deployment; the library's case
-rests on adding or removing a skill without retraining anything else.
+A distilled single model is the strongest competitor we tested on Qwen3. It got the library's SQL gain on Spider and
+tied the library on most sets. On Granite 4.1, however, self-distillation still lost 3.93 points on the four unrouted
+domains, allowing the library to pass H3-G cleanly. When the domain list is fixed, distilling may be the simpler
+deployment if the base tolerates it; the library's case rests on leaving the base untouched for non-routed domains
+and adding or removing a skill without retraining. Likewise, the Granite H2-G failure clarifies the next-size-up
+trade-off: routed adapters can match a larger model on the routed skills, but they cannot close a large unrouted
+base gap (here a 0.427 serving-memory ratio from 3B to 8B).
 
 \section{Limitations}
 \begin{itemize}
-\item One model family. Every model is Qwen3. A second family is the most important missing replication.
+\item Model families and replication scope. The main six-domain suite replicates on a second unrelated family (IBM
+  Granite 4.1 3B and 8B, Section~\ref{sec:granite}), but the fresh SQL and tool-calling sets (Spider, BFCL live),
+  the three niche tasks (METAR, MedCalc, Pre-Flight) and all thinking and addendum arms were run only on Qwen3.
 \item Template overlap. SQL, tools, math and translation training data share the core prompt templates; the
   paraphrase sets are the clean test, and they are where the library's results are weakest. MedCalc test items share
   calculator families with training, and METAR training and test share the report format (with disjoint stations).
@@ -556,15 +835,35 @@ rests on adding or removing a skill without retraining anything else.
 \item One schema, one backend. The METAR constrained-decoding gate tests one prompt-faithful, format-only schema
   with one backend (XGrammar) and one sampling seed for the thinking arms. A schema or decoder that encodes METAR's
   rules was not tested.
-\item Scale. We test 1.7B and 4B libraries against 8B, with 14B and 32B only on the niche tasks. We make no
-  claim about larger bases.
-\item Interval width. The bootstrap resamples items around three-seed means, so intervals omit training-seed
-  variance, and Spider items are not clustered by database. Some intervals are therefore narrower than a
-  seed-and-cluster bootstrap would give.
-\item Same-family paraphraser and pretraining contamination. The reworded sets were written by a Qwen-family model.
-  We removed Spider items that overlap our fine-tuning data but did not measure overlap with Qwen's pretraining data;
+\item Scale. We test Qwen3 1.7B and 4B libraries against 8B (with 14B and 32B on the niche tasks) and Granite 4.1 3B
+  against 8B. We make no claim about larger bases.
+\item Interval width. The locked intervals resample items only, so they ignore seed-to-seed variation and the
+  grouping of items (for example twenty MedCalc items per calculator). In an exploratory re-analysis that also
+  resamples seeds and clusters of related items, 5 of the 84 headline locked tests would change verdict, and no Part
+  B hypothesis, Part C combined verdict or gate headline (still ``Stands'') changes; the same 5 change when the seed
+  variance is inflated by $K/(K-1)$. Four of the 5 are Part D-C comparisons, three of them on MedCalc, where
+  clustering by calculator widens the interval most (Appendix~\ref{app:sens}, Table~\ref{tab:seedcluster}).
+\item Same-family paraphraser and pretraining contamination. The reworded and translated sets were written by
+  Qwen-family models (same-family for Qwen3, cross-family for Granite).
+  We removed Spider items that overlap our fine-tuning data but did not measure overlap with Qwen's or Granite's pretraining data;
   METAR and Spider are both old public formats.
+\item Pooled versus library. The pooled arm is a full fine-tune on all six domains, while the 4B library is rank-16
+  LoRA on two; we ran no pooled LoRA. The distilled arm (a full fine-tune on the model's own answers) loses little,
+  so most of pooled's drop looks like off-policy training data overwriting post-training, not multi-domain
+  interference, but the comparison mixes both.
+\item Router scope. The router is a closed six-way classifier, and at 4B four of its classes fall back to the base,
+  which hides its misses on reworded translation and MMLU-Pro items. With many narrow adapters, out-of-domain
+  requests or requests that combine skills, routing errors would matter more.
+\item SQL baselines. Execution-guided selection does not feed database errors back for a correction turn, and we
+  ran no decomposed prompting.
+\item Thinking arms. The gate's thinking arms and B6 use one sampling seed; B1, B3 and B4 use two (seeds 0
+  and 1, no wording change), and our adapters were trained without reasoning traces. The B6 two-stage arm was designed after
+  the first B6 smoke test, before any B6 test output; it is one way to combine an adapter with thinking, not the
+  best possible one.
 \item Deviations. Every logged deviation from the locked files is summarized in Appendix~\ref{app:deviations}.
+\item Half-size test splits. Each benchmark is split 50/50 into dev and test, so test scores come from half of
+  each benchmark (for example 82 HumanEval+ and 250 MATH-500 items) and are not comparable to full-benchmark
+  leaderboard numbers.
 \item Composite weighting and power. Composites weight domains equally; reworded sets have 590 and 1,562
   items, and several inconclusive verdicts reflect their width.
 \end{itemize}
@@ -574,8 +873,10 @@ AI agents designed, ran, and drafted this work under PI supervision. The PI veri
 for every claim.
 
 \section*{Data and code availability}
-Code, configurations, frozen manifests, per-item scores and the public-source niche-task builders are prepared for
-release; the release is pending the author's approval. MedCalc-Bench-derived data is CC BY-SA 4.0 and Pre-Flight is
+Code, configurations, frozen manifests, per-item scores and the public-source niche-task builders are at
+\url{https://github.com/RonanLabsAI/mom-lab}. The METAR and MedCalc sets are at
+\url{https://huggingface.co/datasets/RonanLabs/mom-lab-metar-medcalc} and the 4B adapters at
+\url{https://huggingface.co/RonanLabs/mom-lab-qwen3-4b-adapters}. MedCalc-Bench-derived data is CC BY-SA 4.0 and Pre-Flight is
 MIT (Airside Labs); METAR reports are US government observations. No proprietary or patient data was used.
 
 \bibliographystyle{plainnat}
@@ -592,7 +893,10 @@ changes the rest of the answer. This noise is the same size as many published mo
 \paragraph{Batch-invariant kernels fix it.} With vLLM's batch-invariant mode, two greedy runs were identical on 1,179
 of 1,179 prompts, and outputs were identical across two DGX Spark (GB10) systems and a GB300 on the same 1,179
 prompts. Before the Part B test pass, the two RTX PRO 6000 evaluators produced byte-identical outputs on all 9,262
-dev items of the base model. Any of our GPUs could therefore score any arm.
+dev items of the base model. Any of our GPUs could therefore score any arm. A subsequent four-device audit on
+Qwen3-4B found that GB300 outputs under batch-invariant mode still depend on compile-cache state and do not match
+other Blackwell devices, whereas RTX PRO 6000, GB10 and RTX 5080 remained byte-identical within and across devices
+\citep{ronan2026determinism}; all scored evaluations in this paper ran on RTX PRO 6000 GPUs.
 \paragraph{Token caps truncate silently.} With 512--1,024-token caps, greedy decoding truncated 21--29\% of MATH-500
 and MMLU-Pro answers; raising the cap to 4,096 moved Qwen3-1.7B MMLU-Pro from 37.9 to 43.8.
 \paragraph{A scorer bug.} The IFEval checkers draw missing arguments from Python's global random state, so a score
@@ -603,17 +907,17 @@ depended on how many items had been scored before it (69.63 against 69.26 on ide
 Part B and Part C recorded no deviations. The Part D log (\texttt{content/PART\_D\_DEVIATIONS.md}) has seven entries.
 (1) Two BFCL live prompts longer than 4,096 tokens returned errors for every model and were removed by length only
 (1,294 to 1,292 items) before any score was used. (2, 4) Clock notes: three locked files state write times that were
-off by up to about an hour; the notebook's \texttt{date} stamps are authoritative, and every file was still locked before
+off by up to about an hour; the experiment log's \texttt{date} stamps are authoritative, and every file was still locked before
 outputs on its data existed. (3) An operational jobs file gained jobs after the lock; its locked copy is hashed. (5)
 An evaluation queue believed stopped kept running through a pause; jobs hit by a host reboot were rerun in full, and
 under batch-invariant greedy decoding a rerun gives the same outputs. (6) Seed-mean Part D-C scores were seen before
-the analysis script was written; the script's tests are exactly those of the locked addendum, and it was hashed
+the analysis script was written; the script's tests are exactly those of the locked Part D-C specification, and it was hashed
 before its first run. (7) The Part D-F queue was paused and resumed with the same frozen files; one sampled 8B
 thinking seed was mid-run, so its later items were drawn after the resume.
 
 The constrained-decoding gate log (\texttt{content/PART\_G\_DEVIATIONS.md}) has three entries, all written before any
 schema arm produced test output. (1) Serving path: requests went through a separate research-only LiteLLM router with
-the same image and only the gate's routes, instead of the production router named in the locked card, and the GPU was
+the same image and only the gate's routes, instead of the production router named in the locked specification, and the GPU was
 selected by verified device UUID instead of by index. No arm, prompt, schema, decoding setting, scorer, test or
 decision rule changed.
 (2) Smoke-check bug and a fired stop rule, after the development smoke and before any test-split output. The
@@ -640,6 +944,135 @@ The call was fixed by passing \texttt{PYTHONPATH} explicitly; the parity run was
 and checked with the launcher's own parity test (1,000 of 1,000 outputs identical to the stored run, score 2.1 in
 both), and the queue relaunched without regenerating those outputs.
 
+The addendum log (\texttt{content/PART\_ADDENDUM\_DEVIATIONS.md} and the specification's amendment sections) has one deviation
+and three amendments. (1) Deviation: the worktree used for the addendum lacked the link to the BIRD databases, so every
+BIRD item in the B3 and B5 core and para2 runs scored 0 for every arm. The 12 affected runs were rescored from their
+unchanged outputs once the link was restored; no output was regenerated and no frozen file changed. Spider, BFCL and
+METAR were unaffected. (2) Amendments 1 (B5, the second-GPU repeat and sampling seed 1) and 2 (B6) were each
+written after the earlier addendum results and frozen before any output of their own arms. (3) Amendment 2a followed
+B6's first development smoke test. With thinking on, the SQL adapter never closes a reasoning block, so the server's
+reasoning parser put its whole answer in the reasoning field and the answer field was empty on 30 of 30 smoke items.
+The amendment scores the reasoning field when the answer field is empty (switch arm only, applied to every item
+alike), adds the two-stage arm, and adds smoke checks for empty answers and for the reasoning reaching the adapter.
+The METAR adapter weights were missing on the second GPU host and were copied there with their hashes checked. The
+first smoke outputs were set aside unscored. The two-stage smoke check as first written required the adapter's prompt
+to grow by the whole first-stage completion, which also contains the first stage's own answer, so it failed on all 90
+smoke items although the reasoning had reached the adapter (the prompt grew by 75\% to 99\% of the completion, at
+least 114 tokens). The rule was corrected and the check rerun on the same smoke outputs, before any B6 test output.
+
+The Granite 4.1 replication (\nolinkurl{preregs/2026-11-27-v1-granite.md}) recorded five deviations across its ten fix
+overlays. (1) The unchanged evaluation harness continued sending \nolinkurl{chat_template_kwargs} so requests stayed
+byte-identical to Part B; Granite's template ignores \nolinkurl{enable_thinking} (verified in unit tests). (2) Both
+Granite bases failed the initial serving-smoke bar against a bf16 transformers reference (3B 16/20, 8B 13/20, all
+mismatches at bf16-resolution ties), as did a Qwen3-4B calibration on the same stack (10/20); before any scored
+generation, the PI approved recalibrating the smoke rule to require at least the Qwen3-4B calibration count (10/20)
+and every mismatch at token $\ge 16$ or a top-2 gap $\le 0.25$, which both Granite bases passed. (3) In the
+multi-LoRA serving smoke, SQL passed (12/20) while tools missed by count (9/20, vs Qwen3-4B calibration 15/20 and
+13/20), and FP8 3B with a SQL adapter failed with an early non-tie (6/20, token 9, gap 0.375); per the card, FP8
+arms were dropped, and before any teacher or test generation the PI approved serving the distillation teacher as
+merged checkpoints (matching the scored evaluation path) so multi-LoRA serving was unused in V1. (4) For the
+secondary \texttt{b3-pooled} arm, \texttt{granite-4.1-3b-base} ships without a chat template, so the post-trained
+checkpoint's byte-identical \texttt{chat\_template.jinja} was supplied. (5) Two analysis-script bugs were fixed
+before any test result was read: splitting item files on \texttt{\textbackslash n} rather than \texttt{splitlines()}
+(which broke on U+2028 inside JSON strings) and matching the secondary \texttt{b3-pooled-lr2e-5} run name.
+
+\section{Sensitivity analyses and addendum detail (exploratory)}
+\label{app:sens}
+\paragraph{Seed-and-cluster intervals.} For each of the 84 headline locked tests we first reproduced the locked point
+estimate and interval from the same per-item score files (all 84 reproduce exactly). We then resampled in two stages
+within each benchmark, never pooling across benchmarks: seed indices with replacement for every arm with three runs,
+then clusters with replacement, keeping every item of a drawn cluster; benchmark scores were recombined with the
+locked equal-domain weights (2,000 resamples, numpy \texttt{default\_rng(0)}, 95\% percentile intervals). Clusters were
+Spider database (55), METAR station (73), MedCalc calculator (55), FLORES source sentence (506 in the core set) and
+the source item of each mixed-language translation; BIRD (11 databases, too few clusters) and every other benchmark
+are resampled by item. Untouched models, the single-seed 4B replay-LoRA secondary arm (Part C) and the seed-0 thinking
+arms of the gate contribute no seed variance. A second interval inflates the seed variance by $K/(K-1) = 1.5$.
+Table~\ref{tab:seedcluster} lists the five tests whose verdict differs from the locked one; all 84 are in
+\texttt{seed\_cluster.json}. These verdicts are descriptive and do not replace the locked ones.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrcccccc}
+\toprule
+Test & $d$ & Locked CI & V & Seed+cluster CI & V & Inflated CI & V \\
+\midrule
+B 1.7B lib $\geq$ pooled $-2$ [mixed] & $-0.27$ & \ci{-1.87}{1.42} & P & \ci{-2.49}{1.90} & I & \ci{-2.68}{2.03} & I \\
+D-C METAR, 4B+MedCalc replay vs no replay & $+0.77$ & \ci{0.33}{1.23} & P & \ci{-0.04}{1.82} & I & \ci{-0.18}{2.00} & I \\
+D-C MedCalc, 4B+METAR replay vs no replay & $-3.27$ & \ci{-5.21}{-1.39} & F & \ci{-8.55}{1.24} & I & \ci{-8.65}{1.44} & I \\
+D-C MedCalc, 1.7B adapter vs 8B & $+6.79$ & \ci{3.67}{9.88} & P & \ci{-1.37}{15.48} & I & \ci{-1.47}{15.52} & I \\
+D-C MedCalc, 4B+MedCalc replay vs no replay & $-0.33$ & \ci{-1.61}{0.94} & P & \ci{-3.06}{2.55} & I & \ci{-3.47}{3.02} & I \\
+\bottomrule
+\end{tabular}
+\caption{The 5 of 84 headline locked tests whose verdict changes under seed-and-cluster resampling (P = PASS,
+I = INCONCLUSIVE, F = FAIL). ``Replay'': the same task adapter retrained with 20\% replay data from other
+domains (Part D-C). The 1.7B mixed component belongs to a hypothesis that was already inconclusive. Source:
+\texttt{seed\_cluster.json}.}
+\label{tab:seedcluster}
+\end{table}
+
+\paragraph{Margin sensitivity.} Each locked non-inferiority test was re-judged from its stored interval at
+$\delta \in \{0.5, 1.0, 2.0, 3.0\}$: PASS if the interval's low end is above $-\delta$, FAIL if its high end is below
+$-\delta$, otherwise INCONCLUSIVE, which is the preregistered rule with $-2.0$ replaced by $-\delta$. ``Beats''
+components do not depend on $\delta$. Hypothesis verdicts use the locked conjunction rules, and the gate's G3
+equivalence test and its ``Stands'' condition use $\delta$ in place of 2.0. At $\delta = 2.0$ every locked verdict is
+reproduced. Of the 40 tests, 20 change at 0.5, 10 at 1.0 and 4 at 3.0 (Table~\ref{tab:margin}; per-test rows in
+\texttt{margin\_sensitivity.json}).
+
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{tabular}{lcccc}
+\toprule
+Hypothesis & $\delta$ = 0.5 & 1.0 & 2.0 (locked) & 3.0 \\
+\midrule
+Part B H1-1.7B, H3-1.7B, H1-4B, H3-4B & I & I & I & I \\
+Part B H1-replay (secondary) & I & I & I & P \\
+Part B H2 & F & I & I & I \\
+Part B H2-4bit & F & F & F & I \\
+Part C combined H1-1.7B, H1-4B, H3-4B & I & I & I & I \\
+Part C combined H3-1.7B & F & I & I & I \\
+Part C combined H1-replay (secondary) & I & I & P & P \\
+Part C combined H2, H2-4bit & F & I & I & I \\
+Gate G3 (equivalence, margin $\delta$) & NE & NE & NE & NE \\
+Gate headline & Stands & Stands & Stands & Stands \\
+\bottomrule
+\end{tabular}
+\caption{Hypothesis verdicts when the non-inferiority margin is changed (exploratory; NE = not equivalent). Source:
+\texttt{margin\_sensitivity.json}.}
+\label{tab:margin}
+\end{table}
+
+\paragraph{Addendum per benchmark.} Table~\ref{tab:addendum-perbench} splits the core and para2 composites of
+Section~\ref{sec:addendum} into their two routed benchmarks.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{Core} & \multicolumn{2}{c}{Para2} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+System (routed items get\ldots) & BIRD & BFCL & BIRD & BFCL \\
+\midrule
+4B library (locked) & 47.8 & 93.9 & 45.4 & 85.4 \\
+Untouched 4B & 39.5 & 94.2 & 40.7 & 89.2 \\
+Untouched 8B & 44.7 & 94.6 & 41.7 & 90.2 \\
+4B five-shot (B3) & 38.2 & 93.6 & 36.3 & 90.2 \\
+4B thinking (B3) & 51.9 & 96.0 & 53.3 & 92.3 \\
+8B five-shot (B3) & 44.7 & 95.8 & 44.7 & 89.9 \\
+8B thinking (B3) & 54.1 & 95.4 & 54.3 & 92.3 \\
+Adapter, thinking on (B6 switch) & 44.8 & 94.9 & 44.4 & 92.1 \\
+4B thinks, adapter answers (B6) & 52.6 & 95.9 & 54.7 & 93.1 \\
+\bottomrule
+\end{tabular}
+\caption{The two routed benchmarks behind the core and para2 composites of Table~\ref{tab:addendum} (exploratory;
+whole benchmarks, with unrouted items answered by the untouched model). Adapter rows are means over three adapter
+seeds. Source: \texttt{addendum\_perbench.json}.}
+\label{tab:addendum-perbench}
+\end{table}
+
 \section{Development-split findings (Part A, exploratory)}
 \label{app:parta}
 All Part A numbers are on the dev split and informed the Part B design. Merging the six 1.7B specialists (averaging
@@ -648,5 +1081,117 @@ or TIES) scored 48.8--51.5 against 53.1--53.5 for pooled, and lost the SQL gain.
 specialist fell from 71.7 to 33.3 on reworded MBPP items); 20\% replay restored it to about 60. LoRA adapters trained
 from a Base checkpoint never learned to emit the end-of-turn token and were dropped. Domain-tagging the pooled model
 recovered none of the library's advantage ($+0.4$, within seed noise).
+
+\section{Per-benchmark scores and routing (exploratory)}
+\label{app:tables}
+These tables are computed from the stored per-item scores with the locked analysis code, arms, frozen router and
+seed averaging; no model output was generated for them. Every recomputed composite equals the locked value in
+Table~\ref{tab:main} to two decimals. The script is \nolinkurl{scripts/paper/appendix_tables.py}, and its output
+is \nolinkurl{results/analysis/appendix_tables.json}.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{llrrrrrrrrrr}
+\toprule
+ & & \multicolumn{2}{c}{Math} & \multicolumn{3}{c}{Code} & SQL & Tools & Transl. & \multicolumn{2}{c}{General} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-7}\cmidrule(lr){11-12}
+Size & System & GSM8K & MATH & HE+ & MBPP+ & LCB & BIRD & BFCL & FLORES & MMLU-P & IFEval \\
+\midrule
+\multirow{5}{*}{1.7B} & Base (untouched) & 83.0 & 71.6 & 56.1 & 53.4 & 15.2 & 26.6 & 87.6 & 44.6 & 44.8 & 66.4 \\
+ & Pooled fine-tune & 80.2 & 55.5 & 57.3 & 55.4 & 10.1 & 39.8 & 90.2 & 43.4 & 30.7 & 54.5 \\
+ & Distilled & 83.0 & 69.3 & 59.8 & 52.9 & 15.7 & 37.9 & 89.8 & 44.4 & 43.2 & 65.3 \\
+ & LoRA library & 83.0 & 71.6 & 55.3 & 52.9 & 12.6 & 35.3 & 89.9 & 44.6 & 44.7 & 66.3 \\
+ & Replay library & 83.0 & 71.6 & 57.7 & 52.0 & 10.6 & 39.4 & 89.8 & 44.6 & 44.7 & 66.1 \\
+\midrule
+\multirow{5}{*}{4B} & Base (untouched) & 91.5 & 83.6 & 73.2 & 62.4 & 21.2 & 39.5 & 94.2 & 47.9 & 60.8 & 79.0 \\
+ & Pooled fine-tune & 89.6 & 66.1 & 67.1 & 37.9 & 17.2 & 48.2 & 92.8 & 45.7 & 51.8 & 68.8 \\
+ & Distilled & 91.4 & 80.9 & 69.5 & 62.6 & 23.7 & 49.5 & 93.4 & 47.6 & 58.0 & 73.9 \\
+ & LoRA library & 91.5 & 83.6 & 73.2 & 62.4 & 21.2 & 47.8 & 93.9 & 47.9 & 60.8 & 79.0 \\
+ & Qwen3-8B (untouched) & 93.0 & 83.6 & 79.3 & 68.3 & 18.2 & 44.7 & 94.6 & 49.6 & 66.2 & 84.1 \\
+\bottomrule
+\end{tabular}
+\caption{Core test split per benchmark (0--100; FLORES is mean sentence chrF++). Trained systems are means over three
+seeds. HE+ HumanEval+, LCB LiveCodeBench, MMLU-P MMLU-Pro.}
+\label{tab:perbench-core}
+\end{table}
+
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{tabular}{llrrrrrr}
+\toprule
+Set & System & Math & Code & SQL & Tools & Transl. & General \\
+\midrule
+\multirow{5}{*}{Para 1.7B} & Base (untouched) & 69.7 & 44.0 & 19.0 & 74.0 & 40.7 & 49.5 \\
+ & Pooled fine-tune & 71.0 & 49.0 & 36.3 & 76.7 & 41.2 & 42.8 \\
+ & Distilled & 75.4 & 47.7 & 39.3 & 74.3 & 41.3 & 44.9 \\
+ & LoRA library & 69.7 & 38.7 & 40.0 & 71.2 & 40.7 & 49.5 \\
+ & Replay library & 69.7 & 47.7 & 38.3 & 70.8 & 40.7 & 50.2 \\
+\midrule
+\multirow{5}{*}{Para 4B} & Base (untouched) & 81.8 & 52.0 & 31.0 & 92.7 & 43.9 & 65.3 \\
+ & Pooled fine-tune & 81.1 & 62.0 & 48.0 & 89.2 & 45.6 & 57.5 \\
+ & Distilled & 81.5 & 54.0 & 44.0 & 88.9 & 44.6 & 59.6 \\
+ & LoRA library & 81.8 & 52.0 & 46.7 & 89.6 & 43.9 & 65.3 \\
+ & Qwen3-8B (untouched) & 84.8 & 64.0 & 49.0 & 90.6 & 45.8 & 66.3 \\
+\midrule
+\multirow{5}{*}{Para2 1.7B} & Base (untouched) & 79.3 & 36.4 & 25.0 & 75.9 & 41.7 & 39.8 \\
+ & Pooled fine-tune & 79.0 & 50.4 & 33.0 & 80.4 & 41.3 & 34.6 \\
+ & Distilled & 79.6 & 44.3 & 35.2 & 79.8 & 42.2 & 41.8 \\
+ & LoRA library & 79.3 & 43.2 & 29.6 & 77.0 & 41.7 & 39.2 \\
+ & Replay library & 79.3 & 48.5 & 35.1 & 78.3 & 41.7 & 39.2 \\
+\midrule
+\multirow{5}{*}{Para2 4B} & Base (untouched) & 87.4 & 61.4 & 40.7 & 89.2 & 44.6 & 56.8 \\
+ & Pooled fine-tune & 88.7 & 56.8 & 43.8 & 85.8 & 45.0 & 52.8 \\
+ & Distilled & 87.4 & 57.2 & 47.6 & 86.7 & 45.3 & 53.7 \\
+ & LoRA library & 87.4 & 61.4 & 45.4 & 85.4 & 44.6 & 56.8 \\
+ & Qwen3-8B (untouched) & 90.8 & 65.9 & 41.7 & 90.2 & 46.7 & 61.2 \\
+\midrule
+\multirow{5}{*}{Mixed 1.7B} & Base (untouched) & 73.3 & 47.3 & 24.3 & 65.7 & -- & -- \\
+ & Pooled fine-tune & 70.1 & 52.3 & 32.7 & 75.3 & -- & -- \\
+ & Distilled & 73.7 & 51.9 & 30.4 & 73.9 & -- & -- \\
+ & LoRA library & 73.3 & 52.6 & 29.1 & 74.3 & -- & -- \\
+ & Replay library & 73.3 & 52.4 & 32.4 & 74.4 & -- & -- \\
+\midrule
+\multirow{5}{*}{Mixed 4B} & Base (untouched) & 92.0 & 65.3 & 33.3 & 69.3 & -- & -- \\
+ & Pooled fine-tune & 88.8 & 63.4 & 40.4 & 78.6 & -- & -- \\
+ & Distilled & 88.4 & 63.1 & 41.8 & 73.6 & -- & -- \\
+ & LoRA library & 92.0 & 65.3 & 41.8 & 77.9 & -- & -- \\
+ & Qwen3-8B (untouched) & 92.7 & 69.7 & 40.0 & 70.0 & -- & -- \\
+\bottomrule
+\end{tabular}
+\caption{Reworded (Para, Para2) and translated (Mixed) sets per domain. Each domain is one benchmark here (GSM8K,
+MBPP, BIRD, BFCL, FLORES, MMLU-Pro); Mixed has no translation or general items.}
+\label{tab:perbench-para}
+\end{table}
+
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{tabular}{llrrrrrr}
+\toprule
+ & & \multicolumn{2}{c}{Domains without an adapter} & \multicolumn{4}{c}{Domains with an adapter} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-8}
+Size & Set & Items & To an adapter & Items & Own adapter & Other adapter & Base \\
+\midrule
+\multirow{4}{*}{1.7B} & Core & 10,233 & 52 & 1,604 & 1,599 & 0 & 5 \\
+ & Para & 294 & 6 & 296 & 293 & 3 & 0 \\
+ & Para2 & 888 & 24 & 674 & 654 & 11 & 9 \\
+ & Mixed & 450 & 0 & 900 & 900 & 0 & 0 \\
+\midrule
+\multirow{4}{*}{4B} & Core & 10,570 & 0 & 1,267 & 1,267 & 0 & 0 \\
+ & Para & 394 & 0 & 196 & 193 & 0 & 3 \\
+ & Para2 & 976 & 0 & 586 & 566 & 1 & 19 \\
+ & Mixed & 750 & 0 & 600 & 600 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\caption{Where the frozen router sent test items. Adapters: code, SQL and tools at 1.7B; SQL and tools at 4B.
+``To an adapter'' counts false positives: items from a domain without an adapter that an adapter answered (at 1.7B
+all of them went to the code adapter, mostly MMLU-Pro and IFEval items). For items of an adapter domain, the last
+three columns give how many reached their own adapter, another adapter, or the untouched base. The router is the
+same at both sizes; only the set of routed domains differs.}
+\label{tab:router}
+\end{table}
 
 \end{document}

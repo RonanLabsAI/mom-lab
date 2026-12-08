@@ -1,0 +1,223 @@
+{
+ "files": [
+  {
+   "file": "data/mixtures/N14M/spec/math.jsonl",
+   "rows": 29115,
+   "system_rows": 0,
+   "system_example_ids": [],
+   "hits": {
+    "<think>": {
+     "count": 0,
+     "example_ids": []
+    },
+    "</think>": {
+     "count": 0,
+     "example_ids": []
+    },
+    "<|im_start|>": {
+     "count": 0,
+     "example_ids": []
+    },
+    "<|im_end|>": {
+     "count": 0,
+     "example_ids": []
+    },
+    "Qwen": {
+     "count": 0,
+     "example_ids": []
+    }
+   },
+   "failed": false
+  },
+  {
+   "file": "data/mixtures/N14M/spec/code.jsonl",
+   "rows": 24901,
+   "system_rows": 0,
+   "system_example_ids": [],
+   "hits": {
+    "<think>": {
+     "count": 0,
+     "example_ids": []
+    },
+    "</think>": {
+     "count": 0,
+     "example_ids": []
+    },
+    "<|im_start|>": {
+     "count": 0,
+     "example_ids": []
+    },
+    "<|im_end|>": {
+     "count": 0,
+     "example_ids": []
+    },
+    "Qwen": {
+     "count": 0,
+     "example_ids": []
+    }
+   },
+   "failed": false
+  },
+  {
+   "file": "data/mixtures/N14M/spec/sql.jsonl",
+   "rows": 67928,
+   "system_rows": 0,
+   "system_example_ids": [],
+   "hits": {
+    "<think>": {
+     "count": 0,
+     "example_ids": []
+    },
+    "</think>": {
+     "count": 0,
+     "example_ids": []
+    },
+    "<|im_start|>": {
+     "count": 0,
+     "example_ids": []
+    },
+    "<|im_end|>": {
+     "count": 0,
+     "example_ids": []
+    },
+    "Qwen": {
+     "count": 0,
+     "example_ids": []
+    }
+   },
+   "failed": false
+  },
+  {
+   "file": "data/mixtures/N14M/spec/tools.jsonl",
+   "rows": 28501,
+   "system_rows": 0,
+   "system_example_ids": [],
+   "hits": {
+    "<think>": {
+     "count": 0,
+     "example_ids": []
+    },
+    "</think>": {
+     "count": 0,
+     "example_ids": []
+    },
+    "<|im_start|>": {
+     "count": 0,
+     "example_ids": []
+    },
+    "<|im_end|>": {
+     "count": 0,
+     "example_ids": []
+    },
+    "Qwen": {
+     "count": 0,
+     "example_ids": []
+    }
+   },
+   "failed": false
+  },
+  {
+   "file": "data/mixtures/N14M/spec/translate.jsonl",
+   "rows": 174683,
+   "system_rows": 0,
+   "system_example_ids": [],
+   "hits": {
+    "<think>": {
+     "count": 0,
+     "example_ids": []
+    },
+    "</think>": {
+     "count": 0,
+     "example_ids": []
+    },
+    "<|im_start|>": {
+     "count": 0,
+     "example_ids": []
+    },
+    "<|im_end|>": {
+     "count": 0,
+     "example_ids": []
+    },
+    "Qwen": {
+     "count": 0,
+     "example_ids": []
+    }
+   },
+   "failed": false
+  },
+  {
+   "file": "data/mixtures/N14M/spec/general.jsonl",
+   "rows": 28110,
+   "system_rows": 0,
+   "system_example_ids": [],
+   "hits": {
+    "<think>": {
+     "count": 0,
+     "example_ids": []
+    },
+    "</think>": {
+     "count": 0,
+     "example_ids": []
+    },
+    "<|im_start|>": {
+     "count": 0,
+     "example_ids": []
+    },
+    "<|im_end|>": {
+     "count": 0,
+     "example_ids": []
+    },
+    "Qwen": {
+     "count": 1,
+     "example_ids": [
+      "tulu3-ai2-adapt-dev/tulu_v3.9_wildchat_100k_46921"
+     ]
+    }
+   },
+   "failed": false
+  },
+  {
+   "file": "data/mixtures/N14M/pooled.jsonl",
+   "rows": 353238,
+   "system_rows": 0,
+   "system_example_ids": [],
+   "hits": {
+    "<think>": {
+     "count": 0,
+     "example_ids": []
+    },
+    "</think>": {
+     "count": 0,
+     "example_ids": []
+    },
+    "<|im_start|>": {
+     "count": 0,
+     "example_ids": []
+    },
+    "<|im_end|>": {
+     "count": 0,
+     "example_ids": []
+    },
+    "Qwen": {
+     "count": 1,
+     "example_ids": [
+      "tulu3-ai2-adapt-dev/tulu_v3.9_wildchat_100k_46921"
+     ]
+    }
+   },
+   "failed": false
+  }
+ ],
+ "totals": {
+  "rows": 706476,
+  "system_rows": 0,
+  "hits": {
+   "<think>": 0,
+   "</think>": 0,
+   "<|im_start|>": 0,
+   "<|im_end|>": 0,
+   "Qwen": 2
+  }
+ },
+ "failed": false
+}

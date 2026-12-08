@@ -1,0 +1,4 @@
+# stage fix4 2026-11-27 18:07:23 PST reason: LoRA lr winner 4e-4 (sql+tools dev mean 73.20 vs 71.96 at 2e-4, 72.55 at 1e-4); dev jobs for the four other domains at 4e-4; queue v1train2 (2e-4 speculative runs discarded, pooled s1/s2 preempted and requeued)
+1fa041f1c90ba398db5a11c11335dc08e8e79e627c56bd46dd34a8dbd49ab332  configs/queues/v1pooled.jsonl
+55b5ccaba9fc04d391945a977c9a9c4748597a3bb4bfa378c2224da1deb39184  configs/queues/v1train2.jsonl
+2e140ab6f496a47c17d9d38a49a2d99b9962fc6fcdd97ffce058556a2ddf3319  configs/v1/dev_jobs.txt

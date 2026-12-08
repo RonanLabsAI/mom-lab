@@ -1,0 +1,80 @@
+{
+ "batch": 1,
+ "ctx": 8192,
+ "rank": 16,
+ "adapters": 2,
+ "router_bytes": 470641600,
+ "params": {
+  "G3": 3402836480,
+  "G8": 8380551168,
+  "adapter_one": 31129600
+ },
+ "systems": {
+  "G3": {
+   "weights": 6805714792,
+   "kv_b1x8192": 671088640,
+   "head_dim": 64
+  },
+  "G8": {
+   "weights": 17583228152,
+   "kv_b1x8192": 1342177280,
+   "head_dim": 128
+  },
+  "G3_library": {
+   "weights": 6805714792,
+   "adapters_bytes": 124518400,
+   "router": 470641600,
+   "kv_b1x8192": 671088640,
+   "total_b1x8192": 8071963432,
+   "total_b1x8192_GB": 8.072
+  }
+ },
+ "g8_total_b1x8192": 18925405432,
+ "g8_total_b1x8192_GB": 18.925,
+ "by_adapter_count": {
+  "1": {
+   "adapters": 1,
+   "adapters_bytes": 62259200,
+   "total_b1x8192": 8009704232,
+   "total_b1x8192_GB": 8.01,
+   "ratio_vs_g8": 0.42322497453379787
+  },
+  "2": {
+   "adapters": 2,
+   "adapters_bytes": 124518400,
+   "total_b1x8192": 8071963432,
+   "total_b1x8192_GB": 8.072,
+   "ratio_vs_g8": 0.4265146900552804
+  },
+  "3": {
+   "adapters": 3,
+   "adapters_bytes": 186777600,
+   "total_b1x8192": 8134222632,
+   "total_b1x8192_GB": 8.134,
+   "ratio_vs_g8": 0.4298044055767629
+  },
+  "4": {
+   "adapters": 4,
+   "adapters_bytes": 249036800,
+   "total_b1x8192": 8196481832,
+   "total_b1x8192_GB": 8.196,
+   "ratio_vs_g8": 0.4330941210982454
+  },
+  "5": {
+   "adapters": 5,
+   "adapters_bytes": 311296000,
+   "total_b1x8192": 8258741032,
+   "total_b1x8192_GB": 8.259,
+   "ratio_vs_g8": 0.43638383661972796
+  },
+  "6": {
+   "adapters": 6,
+   "adapters_bytes": 373555200,
+   "total_b1x8192": 8321000232,
+   "total_b1x8192_GB": 8.321,
+   "ratio_vs_g8": 0.43967355214121046
+  }
+ },
+ "h2g_ratio": 0.4265146900552804,
+ "weights_source": "safetensors bytes on disk"
+}

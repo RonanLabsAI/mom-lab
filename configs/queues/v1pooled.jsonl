@@ -1,0 +1,2 @@
+{"name": "g3-pooled-lr2e-5-s1", "data": ["data/mixtures/N14M/pooled.jsonl"], "args": ["--lr", "2e-5", "--epochs", "2", "--micro-tokens", "32768", "--seed", "1", "--grad-ckpt", "--tokens-per-update", "60898"], "model": "/models/hf/ibm-granite__granite-4.1-3b", "prefer": []}
+{"name": "g3-pooled-lr2e-5-s2", "data": ["data/mixtures/N14M/pooled.jsonl"], "args": ["--lr", "2e-5", "--epochs", "2", "--micro-tokens", "32768", "--seed", "2", "--grad-ckpt", "--tokens-per-update", "60898"], "model": "/models/hf/ibm-granite__granite-4.1-3b", "prefer": []}

@@ -1,0 +1,35 @@
+{
+  "base": "base-granite41-3b",
+  "lora_lr": "4e-4",
+  "pooled": "g3-pooled-lr2e-5",
+  "source": "scripts/cv_routes.py 200 half-splits rng 0 on dev",
+  "base_dev_by_domain": {
+    "math": 79.36479514415782,
+    "code": 57.21542233737355,
+    "sql": 43.285528031290745,
+    "tools": 91.0,
+    "translate": 48.44403530835171,
+    "general": 63.133817606799596,
+    "mixed": 64.5,
+    "para": 63.885398421145034
+  },
+  "shares": {
+    "math": 0.0,
+    "code": 0.17,
+    "sql": 1.0,
+    "tools": 0.97,
+    "translate": 0.0,
+    "general": 0.0
+  },
+  "routes": [
+    "sql",
+    "tools"
+  ],
+  "routes_ge_075": [
+    "sql",
+    "tools"
+  ],
+  "k": 2,
+  "flagged_k1": false,
+  "void": false
+}

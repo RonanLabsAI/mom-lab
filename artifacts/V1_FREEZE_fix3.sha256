@@ -1,0 +1,6 @@
+# stage fix3 2026-11-27 16:50:49 PST reason: dev_jobs: the four other domains' seed-0 LoRA adapters at 2e-4 (speculative before the lr choice; card change 6 dev route set)
+92ede59c44e60038984d26df6f117a4b84fd5d46057c72b10c31e18182989098  configs/queues/v1lora0.jsonl
+c721f946259696bdfcd89f4ad3755e0c8f45d640a671a908a1da6f99ea4f9f90  configs/v1/dev_jobs.txt
+d62825825dd3e415a3f73a782f8d2e07aa4342c2acf148c237a71a1d2d9243aa  configs/v1/models_fp8.json
+eb04ef46b72609aba8966546a4386f9d8d7e80d0bf701e83afae05e012aaa3f9  scripts/v1/teacher.py
+95b1e2a3dd8835f61df0e6e87bd8fb757994ff7fe9bcbd97021b9d8e18d1a58b  tests/test_v1_distill.py

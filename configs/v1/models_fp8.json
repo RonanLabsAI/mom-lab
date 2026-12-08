@@ -1,0 +1,32 @@
+{
+  "ibm-granite/granite-4.1-3b-fp8": {
+    "revision": "cb2c6e010b2ab22a6f02b36a2751ca1ee6fc05f5",
+    "lastModified": "2026-04-21T19:55:10.000Z",
+    "license": "apache-2.0",
+    "station_path": "/models/hf/ibm-granite__granite-4.1-3b-fp8",
+    "quantization": "llm-compressor FP8_DYNAMIC (weights per-channel static, activations per-token dynamic), lm_head not quantised",
+    "sha256": {
+      "model.safetensors": "230e3ffb33c26c733ef946222f8f78e781b0abe6250d210cc139d8552f9da5d4",
+      "tokenizer.json": "e2bad66439538cb4d5a7580680932432ed9ece9d3b8577e675512bdf11599253",
+      "chat_template.jinja": "fed2756d2d24e127b951dcf139d0b03ab7db8ef23a456128ebc9c2db4901d476",
+      "config.json": "0adfcc412ae141e0a2f4c38818d285562298382db563eee5a5f5b9bf374523bb",
+      "recipe.yaml": "202b71abfb88a3e1bddc2f79f4c3742171af6bd60c214573c4610b3b1817c91f"
+    }
+  },
+  "ibm-granite/granite-4.1-8b-fp8": {
+    "revision": "070021b3608433b6107a00733d561c9779b9937e",
+    "lastModified": "2026-04-29T18:38:30.000Z",
+    "license": "apache-2.0",
+    "station_path": "/models/hf/ibm-granite__granite-4.1-8b-fp8",
+    "quantization": "llm-compressor FP8_DYNAMIC (weights per-channel static, activations per-token dynamic), lm_head not quantised",
+    "sha256": {
+      "model-00001-of-00002.safetensors": "b94d8c9a2e26a9e2a50b34854ed66a612014040138ee4c17c39514720758fc38",
+      "model-00002-of-00002.safetensors": "3ea8ba05500487650a9a70ef095bac02aa9839a7af6a6ea368f175d9ae98504d",
+      "tokenizer.json": "e2bad66439538cb4d5a7580680932432ed9ece9d3b8577e675512bdf11599253",
+      "chat_template.jinja": "fed2756d2d24e127b951dcf139d0b03ab7db8ef23a456128ebc9c2db4901d476",
+      "config.json": "c35aed2f3b28f3dd0fbd91ddaeffb69b0218b8dd1643dabad883d3575c8eba30",
+      "recipe.yaml": "202b71abfb88a3e1bddc2f79f4c3742171af6bd60c214573c4610b3b1817c91f"
+    }
+  },
+  "_note": "Pinned 2026-11-27 12:45 PT before any FP8 generation (card change 7 / eval design). Hashes identical on both Stations. The 8B-FP8 tokenizer.json differs in bytes from the bf16 8B's but parses to the same JSON (and equals the 3B's)."
+}

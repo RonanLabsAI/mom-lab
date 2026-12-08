@@ -1,0 +1,4 @@
+# stage fix9 2026-11-28 10:37:22 PST reason: Deviation 5: item_texts splits on newline as paper 3 (U+2028 in test items)
+4e0ff522039ecf909a808f36148e38fc8fa06f8d57d2ebc043764017dcce5919  preregs/2026-11-27-v1-granite.md
+73020d2addbe453a811531e799f9c0c4e091d22181b066338861410475e2c698  scripts/v1/v1_analysis.py
+7ad37fe62deb51bdd96039ea9d840d12672000b5e9da05d6ed5dbdf34fd71c73  tests/test_v1_analysis.py

@@ -1,0 +1,35 @@
+{
+ "rule": "Deviation 2 (rule2, calibration 10/20)",
+ "note": "4e-4 sql/tools adapters served under the 2e-4 LoRA module names (those routes point at RIGHT:8694; the 4e-4 routes pointed at LEFT, busy with P5). FP8 reference = transformers on the FP8 checkpoint decompressed to bf16, + the sql 4e-4 adapter.",
+ "results": {
+  "ad/sql": {
+   "pass": true,
+   "identical": 12,
+   "n": 20,
+   "calibration_identical": 10,
+   "early_non_tie": []
+  },
+  "ad/tools": {
+   "pass": false,
+   "identical": 9,
+   "n": 20,
+   "calibration_identical": 10,
+   "early_non_tie": []
+  },
+  "fp8/sqlfp8": {
+   "pass": false,
+   "identical": 6,
+   "n": 20,
+   "calibration_identical": 10,
+   "early_non_tie": [
+    {
+     "id": "bfcl-multiple_10",
+     "target": "sqlfp8",
+     "divergence": 9,
+     "gap": 0.375,
+     "near_tie": false
+    }
+   ]
+  }
+ }
+}
