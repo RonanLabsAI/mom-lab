@@ -1,0 +1,297 @@
+\begin{thebibliography}{48}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Biderman et~al.(2024)]{biderman2024loralearnsless}
+Dan Biderman et~al.
+\newblock {LoRA} learns less and forgets less.
+\newblock \emph{arXiv preprint arXiv:2405.09673}, 2024.
+
+\bibitem[Brooker et~al.(2026)]{brooker2026preflight}
+Alex Brooker et~al.
+\newblock Pre-flight: A benchmark for evaluating large language models on
+  aviation operational knowledge.
+\newblock \emph{arXiv preprint arXiv:2607.01829}, 2026.
+
+\bibitem[Buehler and Buehler(2024)]{buehler2024xlora}
+Eric~L. Buehler and Markus~J. Buehler.
+\newblock {X-LoRA}: Mixture of low-rank adapter experts, a flexible framework
+  for large language models with applications in protein mechanics and
+  molecular design.
+\newblock \emph{arXiv preprint arXiv:2402.07148}, 2024.
+
+\bibitem[Chen et~al.(2023)]{chen2023punica}
+Lequn Chen et~al.
+\newblock Punica: Multi-tenant {LoRA} serving.
+\newblock \emph{arXiv preprint arXiv:2310.18547}, 2023.
+
+\bibitem[Cobbe et~al.(2021)]{cobbe2021gsm8k}
+Karl Cobbe et~al.
+\newblock Training verifiers to solve math word problems.
+\newblock \emph{arXiv preprint arXiv:2110.14168}, 2021.
+
+\bibitem[Dong et~al.(2025)]{dong2025xgrammar}
+Yixin Dong et~al.
+\newblock {XGrammar}: Flexible and efficient structured generation engine for
+  large language models.
+\newblock In \emph{Proceedings of Machine Learning and Systems (MLSys)}, 2025.
+\newblock arXiv:2411.15100.
+
+\bibitem[Dou et~al.(2023)]{dou2023loramoe}
+Shihan Dou et~al.
+\newblock {LoRAMoE}: Alleviate world knowledge forgetting in large language
+  models via {MoE}-style plugin.
+\newblock \emph{arXiv preprint arXiv:2312.09979}, 2023.
+
+\bibitem[Filippova et~al.(2024)]{filippova2024smalltalk}
+Anastasiia Filippova et~al.
+\newblock No need to talk: Asynchronous mixture of language models.
+\newblock \emph{arXiv preprint arXiv:2410.03529}, 2024.
+
+\bibitem[Geng et~al.(2025)]{geng2025jsonschemabench}
+Saibo Geng et~al.
+\newblock {JSONSchemaBench}: A rigorous benchmark of structured outputs for
+  language models.
+\newblock \emph{arXiv preprint arXiv:2501.10868}, 2025.
+
+\bibitem[He and {Thinking Machines Lab}(2025)]{he2025nondeterminism}
+Horace He and {Thinking Machines Lab}.
+\newblock Defeating nondeterminism in {LLM} inference.
+\newblock Thinking Machines Lab: Connectionism, 2025.
+\newblock doi:10.64434/tml.20250910,
+  \url{https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/}.
+
+\bibitem[Hu et~al.(2021)]{hu2021lora}
+Edward~J. Hu et~al.
+\newblock {LoRA}: Low-rank adaptation of large language models.
+\newblock \emph{arXiv preprint arXiv:2106.09685}, 2021.
+
+\bibitem[Huang et~al.(2024)]{huang2024lorahub}
+Chengsong Huang et~al.
+\newblock {LoraHub}: Efficient cross-task generalization via dynamic {LoRA}
+  composition.
+\newblock In \emph{Conference on Language Modeling (COLM)}, 2024.
+\newblock arXiv:2307.13269.
+
+\bibitem[{IBM Granite Team}(2026)]{ibm2026granite41}
+{IBM Granite Team}.
+\newblock Granite 4.1 language models ({granite-4.1-3b} and {granite-4.1-8b}).
+\newblock Hugging Face, 2026.
+\newblock \url{https://huggingface.co/ibm-granite/granite-4.1-3b} and
+  \url{https://huggingface.co/ibm-granite/granite-4.1-8b}.
+
+\bibitem[Ilharco et~al.(2023)]{ilharco2023taskarith}
+Gabriel Ilharco et~al.
+\newblock Editing models with task arithmetic.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2023.
+\newblock arXiv:2212.04089.
+
+\bibitem[Jain et~al.(2024)]{jain2024livecodebench}
+Naman Jain et~al.
+\newblock {LiveCodeBench}: Holistic and contamination free evaluation of large
+  language models for code.
+\newblock \emph{arXiv preprint arXiv:2403.07974}, 2024.
+
+\bibitem[Khandekar et~al.(2024)]{khandekar2024medcalc}
+Nikhil Khandekar et~al.
+\newblock {MedCalc-Bench}: Evaluating large language models for medical
+  calculations.
+\newblock \emph{arXiv preprint arXiv:2406.12036}, 2024.
+
+\bibitem[Kwon et~al.(2023)]{kwon2023vllm}
+Woosuk Kwon et~al.
+\newblock Efficient memory management for large language model serving with
+  {PagedAttention}.
+\newblock In \emph{Proceedings of the 29th Symposium on Operating Systems
+  Principles (SOSP)}, 2023.
+\newblock arXiv:2309.06180.
+
+\bibitem[Li et~al.(2023)]{li2023bird}
+Jinyang Li et~al.
+\newblock Can {LLM} already serve as a database interface? a {BIg} bench for
+  large-scale database grounded text-to-{SQLs}.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2023.
+\newblock arXiv:2305.03111.
+
+\bibitem[Li et~al.(2022)]{li2022btm}
+Margaret Li et~al.
+\newblock Branch-train-merge: Embarrassingly parallel training of expert
+  language models.
+\newblock \emph{arXiv preprint arXiv:2208.03306}, 2022.
+
+\bibitem[Lightman et~al.(2023)]{lightman2023verify}
+Hunter Lightman et~al.
+\newblock Let's verify step by step.
+\newblock \emph{arXiv preprint arXiv:2305.20050}, 2023.
+
+\bibitem[Liu et~al.(2023)]{liu2023evalplus}
+Jiawei Liu et~al.
+\newblock Is your code generated by {ChatGPT} really correct? rigorous
+  evaluation of large language models for code generation.
+\newblock \emph{arXiv preprint arXiv:2305.01210}, 2023.
+
+\bibitem[Luo et~al.(2023)]{luo2023forgetting}
+Yun Luo et~al.
+\newblock An empirical study of catastrophic forgetting in large language
+  models during continual fine-tuning.
+\newblock \emph{arXiv preprint arXiv:2308.08747}, 2023.
+
+\bibitem[Min et~al.(2022)]{min2022demonstrations}
+Sewon Min et~al.
+\newblock Rethinking the role of demonstrations: What makes in-context learning
+  work?
+\newblock In \emph{Proceedings of EMNLP}, 2022.
+\newblock arXiv:2202.12837.
+
+\bibitem[Morrison et~al.(2026)]{morrison2026bar}
+Jacob Morrison et~al.
+\newblock Train separately, merge together: Modular post-training with
+  mixture-of-experts.
+\newblock \emph{arXiv preprint arXiv:2604.18473}, 2026.
+
+\bibitem[{NLLB Team}(2022)]{nllb2022}
+{NLLB Team}.
+\newblock No language left behind: Scaling human-centered machine translation.
+\newblock \emph{arXiv preprint arXiv:2207.04672}, 2022.
+
+\bibitem[Ong et~al.(2024)]{ong2024routellm}
+Isaac Ong et~al.
+\newblock {RouteLLM}: Learning to route {LLMs} with preference data.
+\newblock \emph{arXiv preprint arXiv:2406.18665}, 2024.
+
+\bibitem[Ostapenko et~al.(2024)]{ostapenko2024arrow}
+Oleksiy Ostapenko et~al.
+\newblock Towards modular {LLMs} by building and reusing a library of {LoRAs}.
+\newblock \emph{arXiv preprint arXiv:2405.11157}, 2024.
+
+\bibitem[Patil et~al.(2023)]{patil2023gorilla}
+Shishir~G. Patil et~al.
+\newblock Gorilla: Large language model connected with massive {APIs}.
+\newblock \emph{arXiv preprint arXiv:2305.15334}, 2023.
+
+\bibitem[Pfeiffer et~al.(2020)]{pfeiffer2021adapterfusion}
+Jonas Pfeiffer et~al.
+\newblock {AdapterFusion}: Non-destructive task composition for transfer
+  learning.
+\newblock \emph{arXiv preprint arXiv:2005.00247}, 2020.
+
+\bibitem[Pourreza and Rafiei(2023)]{pourreza2023dinsql}
+Mohammadreza Pourreza and Davood Rafiei.
+\newblock {DIN-SQL}: Decomposed in-context learning of text-to-{SQL} with
+  self-correction.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2023.
+\newblock arXiv:2304.11015.
+
+\bibitem[Ronan(2026)]{ronan2026determinism}
+Stephen~J. Ronan.
+\newblock Where greedy evaluation noise comes from: Request order, compile
+  cache, device, and server state in {vLLM} on {Blackwell} {GPUs}.
+\newblock \emph{arXiv preprint arXiv:2612.01085}, 2026.
+
+\bibitem[Scholak et~al.(2021)Scholak, Schucher, and
+  Bahdanau]{scholak2021picard}
+Torsten Scholak, Nathan Schucher, and Dzmitry Bahdanau.
+\newblock {PICARD}: Parsing incrementally for constrained auto-regressive
+  decoding from language models.
+\newblock In \emph{Proceedings of EMNLP}, 2021.
+\newblock arXiv:2109.05093.
+
+\bibitem[Sheng et~al.(2023)]{sheng2023slora}
+Ying Sheng et~al.
+\newblock {S-LoRA}: Serving thousands of concurrent {LoRA} adapters.
+\newblock \emph{arXiv preprint arXiv:2311.03285}, 2023.
+
+\bibitem[Shi et~al.(2025)]{shi2025flexolmo}
+Weijia Shi et~al.
+\newblock {FlexOlmo}: Open language models for flexible data use.
+\newblock \emph{arXiv preprint arXiv:2507.07024}, 2025.
+
+\bibitem[Shuttleworth et~al.(2024)]{shuttleworth2024illusion}
+Reece Shuttleworth et~al.
+\newblock {LoRA} vs full fine-tuning: An illusion of equivalence.
+\newblock \emph{arXiv preprint arXiv:2410.21228}, 2024.
+
+\bibitem[Sukhbaatar et~al.(2024)]{sukhbaatar2024btx}
+Sainbayar Sukhbaatar et~al.
+\newblock Branch-train-{MiX}: Mixing expert {LLMs} into a mixture-of-experts
+  {LLM}.
+\newblock \emph{arXiv preprint arXiv:2403.07816}, 2024.
+
+\bibitem[Tam et~al.(2024)]{tam2024speakfreely}
+Zhi~Rui Tam et~al.
+\newblock Let me speak freely? a study on the impact of format restrictions on
+  performance of large language models.
+\newblock \emph{arXiv preprint arXiv:2408.02442}, 2024.
+
+\bibitem[Wang et~al.(2024{\natexlab{a}})]{wang2024me5}
+Liang Wang et~al.
+\newblock Multilingual {E5} text embeddings: A technical report.
+\newblock \emph{arXiv preprint arXiv:2402.05672}, 2024{\natexlab{a}}.
+
+\bibitem[Wang et~al.(2024{\natexlab{b}})]{wang2024mmlupro}
+Yubo Wang et~al.
+\newblock {MMLU-Pro}: A more robust and challenging multi-task language
+  understanding benchmark.
+\newblock In \emph{NeurIPS Datasets and Benchmarks Track}, 2024{\natexlab{b}}.
+\newblock arXiv:2406.01574.
+
+\bibitem[Willard and Louf(2023)]{willard2023outlines}
+Brandon~T. Willard and R{\'e}mi Louf.
+\newblock Efficient guided generation for large language models.
+\newblock \emph{arXiv preprint arXiv:2307.09702}, 2023.
+
+\bibitem[Wu et~al.(2024)Wu, Huang, and Wei]{wu2024mole}
+Xun Wu, Shaohan Huang, and Furu Wei.
+\newblock Mixture of {LoRA} experts.
+\newblock \emph{arXiv preprint arXiv:2404.13628}, 2024.
+
+\bibitem[Yadav et~al.(2023)]{yadav2023ties}
+Prateek Yadav et~al.
+\newblock {TIES}-merging: Resolving interference when merging models.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2023.
+\newblock arXiv:2306.01708.
+
+\bibitem[Yang et~al.(2025)]{yang2025qwen3}
+An~Yang et~al.
+\newblock Qwen3 technical report.
+\newblock \emph{arXiv preprint arXiv:2505.09388}, 2025.
+
+\bibitem[Yang et~al.(2024)]{yang2024sdft}
+Zhaorui Yang et~al.
+\newblock Self-distillation bridges distribution gap in language model
+  fine-tuning.
+\newblock In \emph{Proceedings of the Annual Meeting of the Association for
+  Computational Linguistics (ACL)}, 2024.
+\newblock arXiv:2402.13669.
+
+\bibitem[Yu et~al.(2018)]{yu2018spider}
+Tao Yu et~al.
+\newblock Spider: A large-scale human-labeled dataset for complex and
+  cross-domain semantic parsing and text-to-{SQL} task.
+\newblock In \emph{Proceedings of EMNLP}, 2018.
+\newblock arXiv:1809.08887.
+
+\bibitem[Zhao et~al.(2024)]{zhao2024loraland}
+Justin Zhao et~al.
+\newblock {LoRA} land: 310 fine-tuned {LLMs} that rival {GPT-4}, a technical
+  report.
+\newblock \emph{arXiv preprint arXiv:2405.00732}, 2024.
+
+\bibitem[Zhou et~al.(2023{\natexlab{a}})]{zhou2023lima}
+Chunting Zhou et~al.
+\newblock {LIMA}: Less is more for alignment.
+\newblock \emph{arXiv preprint arXiv:2305.11206}, 2023{\natexlab{a}}.
+
+\bibitem[Zhou et~al.(2023{\natexlab{b}})]{zhou2023ifeval}
+Jeffrey Zhou et~al.
+\newblock Instruction-following evaluation for large language models.
+\newblock \emph{arXiv preprint arXiv:2311.07911}, 2023{\natexlab{b}}.
+
+\end{thebibliography}

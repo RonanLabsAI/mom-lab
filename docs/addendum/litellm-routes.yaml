@@ -1,0 +1,98 @@
+# APPROVAL ITEM (addendum B1-B4, preregs/2026-11-26-addendum-baselines.md). Add-only, temporary LiteLLM routes.
+# NOT APPLIED. Target: the research-only router (container litellm-research, 127.0.0.1:4001,
+# /srv/release-data/services/litellm-research/cfg/config.yaml), the same router the gate used (Part G deviation 1).
+# The production router (:4000) is never touched.
+# Procedure: back up the research config, paste the block, restart litellm-research (no production route is affected),
+# run /srv/release-data/services/litellm-research/bin/route_test.sh, then
+#   python3 -P scripts/addendum/run_addendum.py check        # every route below is listed, drop_params false
+# Removal after the run: delete the block and restart litellm-research.
+# Backend: one vLLM container (mom-add-8692) on the Station LEFT RTX PRO 6000, started and removed by
+# scripts/addendum/run_addendum.py under fleet claim mom-add-left6000-<date>. One model at a time, so every name points
+# at the same port; the served name is what differs. The three adapter routes are served only by the LoRA server
+# (--lora-modules pt4-lora16-sql-lr2e-4{,-s1,-s2}).
+# drop_params: false is route-scoped so the router passes chat_template_kwargs, top_k, seed, n, response_format and
+# structured_outputs through unchanged. The canaries (schema-valid / in-grammar outputs; samples differ from greedy)
+# and the B1 parity check verify it.
+# >>> research-mom-add (addendum, temporary)
+- model_name: research-mom-add-qwen3-4b
+  litellm_params: {model: hosted_vllm/qwen3-4b, api_base: "http://host-3cc546d0.invalid:8692/v1", api_key: none, timeout: 3600, stream_timeout: 600, max_retries: 0, drop_params: false}
+  model_info: {mode: chat, max_input_tokens: 32768, owned_compute: station-a-rtx6000, research_temp: true}
+- model_name: research-mom-add-qwen3-8b
+  litellm_params: {model: hosted_vllm/qwen3-8b, api_base: "http://host-3cc546d0.invalid:8692/v1", api_key: none, timeout: 3600, stream_timeout: 600, max_retries: 0, drop_params: false}
+  model_info: {mode: chat, max_input_tokens: 32768, owned_compute: station-a-rtx6000, research_temp: true}
+- model_name: research-mom-add-qwen3-32b
+  litellm_params: {model: hosted_vllm/qwen3-32b, api_base: "http://host-3cc546d0.invalid:8692/v1", api_key: none, timeout: 3600, stream_timeout: 600, max_retries: 0, drop_params: false}
+  model_info: {mode: chat, max_input_tokens: 32768, owned_compute: station-a-rtx6000, research_temp: true}
+- model_name: research-mom-add-qwen3-4b-sql-s0
+  litellm_params: {model: hosted_vllm/pt4-lora16-sql-lr2e-4, api_base: "http://host-3cc546d0.invalid:8692/v1", api_key: none, timeout: 3600, stream_timeout: 600, max_retries: 0, drop_params: false}
+  model_info: {mode: chat, max_input_tokens: 32768, owned_compute: station-a-rtx6000, research_temp: true}
+- model_name: research-mom-add-qwen3-4b-sql-s1
+  litellm_params: {model: hosted_vllm/pt4-lora16-sql-lr2e-4-s1, api_base: "http://host-3cc546d0.invalid:8692/v1", api_key: none, timeout: 3600, stream_timeout: 600, max_retries: 0, drop_params: false}
+  model_info: {mode: chat, max_input_tokens: 32768, owned_compute: station-a-rtx6000, research_temp: true}
+- model_name: research-mom-add-qwen3-4b-sql-s2
+  litellm_params: {model: hosted_vllm/pt4-lora16-sql-lr2e-4-s2, api_base: "http://host-3cc546d0.invalid:8692/v1", api_key: none, timeout: 3600, stream_timeout: 600, max_retries: 0, drop_params: false}
+  model_info: {mode: chat, max_input_tokens: 32768, owned_compute: station-a-rtx6000, research_temp: true}
+# <<< research-mom-add
+# Amendment 1 (block B5): the same six names with prefix research-mom-addR-, backend the Station RIGHT RTX PRO 6000
+# container (mom-add-8692 on that host), started by run_addendum.py with ADDENDUM_LANE=B5 under fleet claim
+# mom-add-right6000-<date>. Same procedure; removed with the block above after the run.
+# >>> research-mom-addR (addendum B5, temporary)
+- model_name: research-mom-addR-qwen3-4b
+  litellm_params: {model: hosted_vllm/qwen3-4b, api_base: "http://host-7e1b52a9.invalid:8692/v1", api_key: none, timeout: 3600, stream_timeout: 600, max_retries: 0, drop_params: false}
+  model_info: {mode: chat, max_input_tokens: 32768, owned_compute: station-b-rtx6000, research_temp: true}
+- model_name: research-mom-addR-qwen3-8b
+  litellm_params: {model: hosted_vllm/qwen3-8b, api_base: "http://host-7e1b52a9.invalid:8692/v1", api_key: none, timeout: 3600, stream_timeout: 600, max_retries: 0, drop_params: false}
+  model_info: {mode: chat, max_input_tokens: 32768, owned_compute: station-b-rtx6000, research_temp: true}
+- model_name: research-mom-addR-qwen3-32b
+  litellm_params: {model: hosted_vllm/qwen3-32b, api_base: "http://host-7e1b52a9.invalid:8692/v1", api_key: none, timeout: 3600, stream_timeout: 600, max_retries: 0, drop_params: false}
+  model_info: {mode: chat, max_input_tokens: 32768, owned_compute: station-b-rtx6000, research_temp: true}
+- model_name: research-mom-addR-qwen3-4b-sql-s0
+  litellm_params: {model: hosted_vllm/pt4-lora16-sql-lr2e-4, api_base: "http://host-7e1b52a9.invalid:8692/v1", api_key: none, timeout: 3600, stream_timeout: 600, max_retries: 0, drop_params: false}
+  model_info: {mode: chat, max_input_tokens: 32768, owned_compute: station-b-rtx6000, research_temp: true}
+- model_name: research-mom-addR-qwen3-4b-sql-s1
+  litellm_params: {model: hosted_vllm/pt4-lora16-sql-lr2e-4-s1, api_base: "http://host-7e1b52a9.invalid:8692/v1", api_key: none, timeout: 3600, stream_timeout: 600, max_retries: 0, drop_params: false}
+  model_info: {mode: chat, max_input_tokens: 32768, owned_compute: station-b-rtx6000, research_temp: true}
+- model_name: research-mom-addR-qwen3-4b-sql-s2
+  litellm_params: {model: hosted_vllm/pt4-lora16-sql-lr2e-4-s2, api_base: "http://host-7e1b52a9.invalid:8692/v1", api_key: none, timeout: 3600, stream_timeout: 600, max_retries: 0, drop_params: false}
+  model_info: {mode: chat, max_input_tokens: 32768, owned_compute: station-b-rtx6000, research_temp: true}
+# <<< research-mom-addR
+
+# Amendment 2 (block B6): adapter + thinking routes, prefix research-mom-addT-. sql on the Station LEFT RTX PRO 6000
+# (ADDENDUM_LANE=B6L, claim mom-add-left6000-<date>), tools and metar on the Station RIGHT RTX PRO 6000 (ADDENDUM_LANE=B6R,
+# claim mom-add-right6000-<date>); container mom-add-8692 on each. research-mom-addT-base-{L,R}: the untouched 4B on the same
+# LoRA server (two-stage arm, stage 1). Removed after the run.
+# >>> research-mom-addT (addendum B6, temporary)
+- model_name: research-mom-addT-sql-s0
+  litellm_params: {model: hosted_vllm/pt4-lora16-sql-lr2e-4, api_base: "http://host-3cc546d0.invalid:8692/v1", api_key: none, timeout: 3600, stream_timeout: 600, max_retries: 0, drop_params: false}
+  model_info: {mode: chat, max_input_tokens: 32768, owned_compute: station-a-rtx6000, research_temp: true}
+- model_name: research-mom-addT-sql-s1
+  litellm_params: {model: hosted_vllm/pt4-lora16-sql-lr2e-4-s1, api_base: "http://host-3cc546d0.invalid:8692/v1", api_key: none, timeout: 3600, stream_timeout: 600, max_retries: 0, drop_params: false}
+  model_info: {mode: chat, max_input_tokens: 32768, owned_compute: station-a-rtx6000, research_temp: true}
+- model_name: research-mom-addT-sql-s2
+  litellm_params: {model: hosted_vllm/pt4-lora16-sql-lr2e-4-s2, api_base: "http://host-3cc546d0.invalid:8692/v1", api_key: none, timeout: 3600, stream_timeout: 600, max_retries: 0, drop_params: false}
+  model_info: {mode: chat, max_input_tokens: 32768, owned_compute: station-a-rtx6000, research_temp: true}
+- model_name: research-mom-addT-tools-s0
+  litellm_params: {model: hosted_vllm/pt4-lora16-tools-lr2e-4, api_base: "http://host-7e1b52a9.invalid:8692/v1", api_key: none, timeout: 3600, stream_timeout: 600, max_retries: 0, drop_params: false}
+  model_info: {mode: chat, max_input_tokens: 32768, owned_compute: station-b-rtx6000, research_temp: true}
+- model_name: research-mom-addT-tools-s1
+  litellm_params: {model: hosted_vllm/pt4-lora16-tools-lr2e-4-s1, api_base: "http://host-7e1b52a9.invalid:8692/v1", api_key: none, timeout: 3600, stream_timeout: 600, max_retries: 0, drop_params: false}
+  model_info: {mode: chat, max_input_tokens: 32768, owned_compute: station-b-rtx6000, research_temp: true}
+- model_name: research-mom-addT-tools-s2
+  litellm_params: {model: hosted_vllm/pt4-lora16-tools-lr2e-4-s2, api_base: "http://host-7e1b52a9.invalid:8692/v1", api_key: none, timeout: 3600, stream_timeout: 600, max_retries: 0, drop_params: false}
+  model_info: {mode: chat, max_input_tokens: 32768, owned_compute: station-b-rtx6000, research_temp: true}
+- model_name: research-mom-addT-metar-s0
+  litellm_params: {model: hosted_vllm/pt4-lora16-metar-lr2e-4, api_base: "http://host-7e1b52a9.invalid:8692/v1", api_key: none, timeout: 3600, stream_timeout: 600, max_retries: 0, drop_params: false}
+  model_info: {mode: chat, max_input_tokens: 32768, owned_compute: station-b-rtx6000, research_temp: true}
+- model_name: research-mom-addT-metar-s1
+  litellm_params: {model: hosted_vllm/pt4-lora16-metar-lr2e-4-s1, api_base: "http://host-7e1b52a9.invalid:8692/v1", api_key: none, timeout: 3600, stream_timeout: 600, max_retries: 0, drop_params: false}
+  model_info: {mode: chat, max_input_tokens: 32768, owned_compute: station-b-rtx6000, research_temp: true}
+- model_name: research-mom-addT-metar-s2
+  litellm_params: {model: hosted_vllm/pt4-lora16-metar-lr2e-4-s2, api_base: "http://host-7e1b52a9.invalid:8692/v1", api_key: none, timeout: 3600, stream_timeout: 600, max_retries: 0, drop_params: false}
+  model_info: {mode: chat, max_input_tokens: 32768, owned_compute: station-b-rtx6000, research_temp: true}
+- model_name: research-mom-addT-base-L
+  litellm_params: {model: hosted_vllm/qwen3-4b, api_base: "http://host-3cc546d0.invalid:8692/v1", api_key: none, timeout: 3600, stream_timeout: 600, max_retries: 0, drop_params: false}
+  model_info: {mode: chat, max_input_tokens: 32768, owned_compute: station-a-rtx6000, research_temp: true}
+- model_name: research-mom-addT-base-R
+  litellm_params: {model: hosted_vllm/qwen3-4b, api_base: "http://host-7e1b52a9.invalid:8692/v1", api_key: none, timeout: 3600, stream_timeout: 600, max_retries: 0, drop_params: false}
+  model_info: {mode: chat, max_input_tokens: 32768, owned_compute: station-b-rtx6000, research_temp: true}
+# <<< research-mom-addT

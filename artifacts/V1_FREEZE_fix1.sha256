@@ -1,0 +1,4 @@
+# stage fix1 2026-11-27 10:16:18 PST reason: run_eval main takes optional run names (no change to a job)
+f00fd2ecfb79dcfce1cd28aa95bc4aabbeaa041abecca8f3e1944c1dd4f148f1  preregs/2026-11-27-v1-granite.md
+1d349342bb9f802d4741a18f7e4b3df6ebbf14322ea318af72a70cdd68f629d2  scripts/v1/run_eval.py
+7499b1bd2fc2bdb1a8a17ef235fd65fbfff9980283980f98ae5db4b8ded24f3b  tests/test_v1_run_eval.py

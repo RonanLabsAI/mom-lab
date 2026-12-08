@@ -1,0 +1,11 @@
+# stage fix7 2026-11-28 01:21:27 PST reason: test-split support (run_eval --split test, eval_jobs test-jobs, configs/v1/test_jobs.txt: 14 primary + 12 secondary all6); G8 base dev job for the H2-G prediction; dev paths byte-identical (tests)
+c060b613da2385f23ac319b37eb1472f9323564a8323f8dfeb8b72e21d47a82e  configs/queues/v1train3.jsonl
+124fb4593c744005134b37a23e09c3aea5c5b0f77ae28bd5f3ca8d27b468d218  configs/v1/dev_jobs.txt
+68aee4c580b28b2894b98f450a9ca4486e61becaec0a7d21c1eeba9247b0e28f  configs/v1/routes.json
+dc9e60b6d1f43be70214abae4fa88c0ae84b59c7d05306e0600ec861aaf48d9a  configs/v1/test_jobs.txt
+b3b3cb289dac26507b3fbed1984b0260cec687646ef1b8e394aa8d26191c68fa  scripts/v1/eval_jobs.py
+e95bd6286e18de0f312e4f53eb0c3600141c3558e8e129ac99728b9b8c97f75e  scripts/v1/run_eval.py
+e38485c52e8d8039378a8a23dc40aa73225c1f8a6706a29136d6439104e18ec7  scripts/v1/v1_analysis.py
+e53b6755c6a762618438185ce07761c50982718f39ea6814868f6d1f82817f8a  tests/test_v1_analysis.py
+bff3b69dd12a7639f9656cc539084edf03d22259a7ed72b0e56d0838001910bc  tests/test_v1_eval_jobs.py
+a810fb143140a46890c73a714be8c0705fb47805cea4fa23cf238451cd20e5b2  tests/test_v1_test_split.py

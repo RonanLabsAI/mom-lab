@@ -1,0 +1,239 @@
+{
+ "block": "B3",
+ "exploratory": true,
+ "sets": {
+  "core": {
+   "locked_library": 66.5468946054121,
+   "library_rebuilt": 66.5468946054121,
+   "n_routed": {
+    "gsm8k": 0,
+    "math500": 0,
+    "humaneval_plus": 0,
+    "mbpp_plus": 0,
+    "livecodebench": 0,
+    "bird_dev": 767,
+    "bfcl": 500,
+    "flores200": 0,
+    "mmlu_pro": 0,
+    "ifeval": 0
+   },
+   "scores": {
+    "4B lib": 66.5468946054121,
+    "4B base": 65.21899369276544,
+    "4B routed fs5": 64.90169686529912,
+    "4B routed think-s0": 67.49787244113571,
+    "8B base": 67.94440067308334,
+    "8B routed fs5": 68.14440067308334,
+    "8B routed think-s0": 69.33805560572132
+   }
+  },
+  "para2": {
+   "locked_library": 63.50383729328612,
+   "library_rebuilt": 63.50383729328612,
+   "n_routed": {
+    "gsm8k_pp": 0,
+    "bird_pp": 289,
+    "mbpp_pp": 0,
+    "bfcl_pp": 278,
+    "mmlupro_pp": 0,
+    "flores_pp": 0
+   },
+   "scores": {
+    "4B lib": 63.50383729328612,
+    "4B base": 63.32914161859045,
+    "4B routed fs5": 62.7817445711934,
+    "4B routed think-s0": 65.85089764034647,
+    "8B base": 66.08140986192466,
+    "8B routed fs5": 66.5231348036496,
+    "8B routed think-s0": 68.02585430636911
+   }
+  },
+  "spider": {
+   "locked_library": 74.1,
+   "library_rebuilt": 74.1,
+   "n_routed": {
+    "bird_dev": 2000
+   },
+   "scores": {
+    "4B lib": 74.1,
+    "4B base": 63.5,
+    "4B routed fs5": 64.95,
+    "4B routed think-s0": 73.05,
+    "8B base": 67.45,
+    "8B routed fs5": 67.95,
+    "8B routed think-s0": 73.35
+   }
+  },
+  "bfcl": {
+   "locked_library": 78.86996904024768,
+   "library_rebuilt": 78.86996904024768,
+   "n_routed": {
+    "bfcl": 1292
+   },
+   "scores": {
+    "4B lib": 78.86996904024768,
+    "4B base": 74.61300309597523,
+    "4B routed fs5": 77.0123839009288,
+    "4B routed think-s0": 81.42414860681114,
+    "8B base": 76.78018575851394,
+    "8B routed fs5": 78.86996904024768,
+    "8B routed think-s0": 81.96594427244582
+   }
+  }
+ },
+ "tests": [
+  {
+   "hyp": "B3 core",
+   "x": "4B lib",
+   "y": "4B routed fs5",
+   "diff": 1.645197740112991,
+   "lo": 1.0161918730986437,
+   "hi": 2.2402086049543684,
+   "verdict": "library ahead"
+  },
+  {
+   "hyp": "B3 core",
+   "x": "4B lib",
+   "y": "4B routed think-s0",
+   "diff": -0.9509778357236058,
+   "lo": -1.6130790960451822,
+   "hi": -0.3155421555845351,
+   "verdict": "arm ahead"
+  },
+  {
+   "hyp": "B3 core",
+   "x": "4B lib",
+   "y": "8B routed fs5",
+   "diff": -1.5975060676712332,
+   "lo": -2.7139860739501627,
+   "hi": -0.4970801037717579,
+   "verdict": "arm ahead"
+  },
+  {
+   "hyp": "B3 core",
+   "x": "4B lib",
+   "y": "8B routed think-s0",
+   "diff": -2.7911610003092164,
+   "lo": -3.8965951419087346,
+   "hi": -1.6637696178202084,
+   "verdict": "arm ahead"
+  },
+  {
+   "hyp": "B3 para2",
+   "x": "4B lib",
+   "y": "4B routed fs5",
+   "diff": 0.722092722092718,
+   "lo": -0.29380989380989336,
+   "hi": 1.793068505568503,
+   "verdict": "matched"
+  },
+  {
+   "hyp": "B3 para2",
+   "x": "4B lib",
+   "y": "4B routed think-s0",
+   "diff": -2.3470603470603564,
+   "lo": -3.4320350945350904,
+   "hi": -1.1729344729344895,
+   "verdict": "arm ahead"
+  },
+  {
+   "hyp": "B3 para2",
+   "x": "4B lib",
+   "y": "8B routed fs5",
+   "diff": -3.0192975103634794,
+   "lo": -4.98804188632215,
+   "hi": -1.0588956912663803,
+   "verdict": "arm ahead"
+  },
+  {
+   "hyp": "B3 para2",
+   "x": "4B lib",
+   "y": "8B routed think-s0",
+   "diff": -4.522017013082994,
+   "lo": -6.500064665306409,
+   "hi": -2.559445138889095,
+   "verdict": "arm ahead"
+  },
+  {
+   "hyp": "B3 spider",
+   "x": "4B lib",
+   "y": "4B routed fs5",
+   "diff": 9.149999999999991,
+   "lo": 7.116666666666674,
+   "hi": 11.116666666666667,
+   "verdict": "library ahead"
+  },
+  {
+   "hyp": "B3 spider",
+   "x": "4B lib",
+   "y": "4B routed think-s0",
+   "diff": 1.0499999999999972,
+   "lo": -0.7504166666666663,
+   "hi": 2.8666666666666742,
+   "verdict": "no direction"
+  },
+  {
+   "hyp": "B3 spider",
+   "x": "4B lib",
+   "y": "8B routed fs5",
+   "diff": 6.1499999999999915,
+   "lo": 4.183333333333337,
+   "hi": 8.033333333333331,
+   "verdict": "library ahead"
+  },
+  {
+   "hyp": "B3 spider",
+   "x": "4B lib",
+   "y": "8B routed think-s0",
+   "diff": 0.75,
+   "lo": -1.083333333333329,
+   "hi": 2.75,
+   "verdict": "no direction"
+  },
+  {
+   "hyp": "B3 bfcl",
+   "x": "4B lib",
+   "y": "4B routed fs5",
+   "diff": 1.8575851393188856,
+   "lo": 0.20639834881322372,
+   "hi": 3.457172342621263,
+   "verdict": "library ahead"
+  },
+  {
+   "hyp": "B3 bfcl",
+   "x": "4B lib",
+   "y": "4B routed think-s0",
+   "diff": -2.5541795665634623,
+   "lo": -4.437564499483997,
+   "hi": -0.6191950464396285,
+   "verdict": "arm ahead"
+  },
+  {
+   "hyp": "B3 bfcl",
+   "x": "4B lib",
+   "y": "8B routed fs5",
+   "diff": 0.0,
+   "lo": -1.9091847265221844,
+   "hi": 1.7285861713106385,
+   "verdict": "matched"
+  },
+  {
+   "hyp": "B3 bfcl",
+   "x": "4B lib",
+   "y": "8B routed think-s0",
+   "diff": -3.0959752321981426,
+   "lo": -5.10900412796698,
+   "hi": -1.186790505675944,
+   "verdict": "arm ahead"
+  }
+ ],
+ "void_reasons": [],
+ "status": "complete",
+ "rules": {
+  "bootstrap": 2000,
+  "rng": "numpy default_rng(0), per set",
+  "ci": "95% percentile",
+  "margin": 2.0,
+  "resampling": "items within benchmark; equal-domain composite"
+ }
+}

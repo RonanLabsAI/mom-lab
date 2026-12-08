@@ -1,0 +1,16 @@
+{
+ "split": "dev",
+ "xgrammar": "0.2.7",
+ "n": 996,
+ "n_dbs": 20,
+ "accepted_default_ws": 996,
+ "accepted_strict_ws": 996,
+ "rate_default_ws": 100.0,
+ "rate_strict_ws": 100.0,
+ "n_gold_executes": 994,
+ "accepted_default_ws_among_executing": 994,
+ "accepted_strict_ws_among_executing": 994,
+ "rate_default_ws_among_executing": 100.0,
+ "rate_strict_ws_among_executing": 100.0,
+ "rejected": []
+}

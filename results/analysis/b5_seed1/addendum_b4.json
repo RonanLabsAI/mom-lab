@@ -1,0 +1,290 @@
+{
+ "block": "B4",
+ "exploratory": true,
+ "label": "format and stated rules vs training",
+ "n": 1000,
+ "scores": {
+  "4B+metar": 99.83333333333334,
+  "4B zero-shot + schema (B1)": 4.0,
+  "8B zero-shot + schema (gate)": 20.4,
+  "32B zero-shot + schema (gate)": 38.1,
+  "32B thinking + schema s0 (gate)": 89.6,
+  "4B rules + schema": 12.4,
+  "8B rules + schema": 24.9,
+  "32B rules + schema": 56.1,
+  "32B rules + thinking + schema s0": 95.7
+ },
+ "field": {
+  "4B+metar": {
+   "station": 100.0,
+   "day": 100.0,
+   "time_utc": 99.96666666666665,
+   "wind_dir_deg": 100.0,
+   "wind_speed_kt": 100.0,
+   "wind_gust_kt": 100.0,
+   "visibility_sm": 100.0,
+   "weather": 99.93333333333334,
+   "clouds": 100.0,
+   "ceiling_ft": 100.0,
+   "temperature_c": 100.0,
+   "dewpoint_c": 100.0,
+   "altimeter_inhg": 100.0,
+   "flight_category": 99.93333333333334
+  },
+  "4B zero-shot + schema (B1)": {
+   "station": 100.0,
+   "day": 72.0,
+   "time_utc": 45.6,
+   "wind_dir_deg": 68.6,
+   "wind_speed_kt": 97.7,
+   "wind_gust_kt": 99.6,
+   "visibility_sm": 81.4,
+   "weather": 92.2,
+   "clouds": 67.7,
+   "ceiling_ft": 65.1,
+   "temperature_c": 73.3,
+   "dewpoint_c": 70.8,
+   "altimeter_inhg": 98.8,
+   "flight_category": 49.5
+  },
+  "8B zero-shot + schema (gate)": {
+   "station": 100.0,
+   "day": 99.7,
+   "time_utc": 99.2,
+   "wind_dir_deg": 71.6,
+   "wind_speed_kt": 99.0,
+   "wind_gust_kt": 99.4,
+   "visibility_sm": 98.5,
+   "weather": 98.0,
+   "clouds": 94.3,
+   "ceiling_ft": 83.4,
+   "temperature_c": 68.5,
+   "dewpoint_c": 69.8,
+   "altimeter_inhg": 99.8,
+   "flight_category": 59.6
+  },
+  "32B zero-shot + schema (gate)": {
+   "station": 98.0,
+   "day": 99.9,
+   "time_utc": 100.0,
+   "wind_dir_deg": 73.1,
+   "wind_speed_kt": 100.0,
+   "wind_gust_kt": 99.9,
+   "visibility_sm": 98.8,
+   "weather": 99.4,
+   "clouds": 98.9,
+   "ceiling_ft": 91.5,
+   "temperature_c": 87.6,
+   "dewpoint_c": 93.0,
+   "altimeter_inhg": 100.0,
+   "flight_category": 67.1
+  },
+  "32B thinking + schema s0 (gate)": {
+   "station": 99.5,
+   "day": 99.6,
+   "time_utc": 99.9,
+   "wind_dir_deg": 97.8,
+   "wind_speed_kt": 99.9,
+   "wind_gust_kt": 99.9,
+   "visibility_sm": 99.9,
+   "weather": 99.3,
+   "clouds": 98.4,
+   "ceiling_ft": 98.7,
+   "temperature_c": 99.8,
+   "dewpoint_c": 99.8,
+   "altimeter_inhg": 99.9,
+   "flight_category": 94.2
+  },
+  "4B rules + schema": {
+   "station": 100.0,
+   "day": 83.2,
+   "time_utc": 86.4,
+   "wind_dir_deg": 67.5,
+   "wind_speed_kt": 98.4,
+   "wind_gust_kt": 99.3,
+   "visibility_sm": 89.4,
+   "weather": 95.4,
+   "clouds": 87.9,
+   "ceiling_ft": 82.6,
+   "temperature_c": 68.7,
+   "dewpoint_c": 72.9,
+   "altimeter_inhg": 99.4,
+   "flight_category": 49.7
+  },
+  "8B rules + schema": {
+   "station": 100.0,
+   "day": 99.0,
+   "time_utc": 99.2,
+   "wind_dir_deg": 72.9,
+   "wind_speed_kt": 98.6,
+   "wind_gust_kt": 99.8,
+   "visibility_sm": 99.5,
+   "weather": 87.0,
+   "clouds": 99.3,
+   "ceiling_ft": 86.4,
+   "temperature_c": 71.2,
+   "dewpoint_c": 81.8,
+   "altimeter_inhg": 100.0,
+   "flight_category": 62.1
+  },
+  "32B rules + schema": {
+   "station": 100.0,
+   "day": 100.0,
+   "time_utc": 100.0,
+   "wind_dir_deg": 99.8,
+   "wind_speed_kt": 100.0,
+   "wind_gust_kt": 99.9,
+   "visibility_sm": 97.5,
+   "weather": 98.1,
+   "clouds": 99.6,
+   "ceiling_ft": 94.4,
+   "temperature_c": 89.9,
+   "dewpoint_c": 95.8,
+   "altimeter_inhg": 100.0,
+   "flight_category": 68.8
+  },
+  "32B rules + thinking + schema s0": {
+   "station": 100.0,
+   "day": 100.0,
+   "time_utc": 100.0,
+   "wind_dir_deg": 100.0,
+   "wind_speed_kt": 100.0,
+   "wind_gust_kt": 100.0,
+   "visibility_sm": 100.0,
+   "weather": 99.8,
+   "clouds": 99.1,
+   "ceiling_ft": 99.8,
+   "temperature_c": 100.0,
+   "dewpoint_c": 100.0,
+   "altimeter_inhg": 100.0,
+   "flight_category": 96.6
+  }
+ },
+ "cost": {
+  "4B rules + schema": 158.716,
+  "8B rules + schema": 159.309,
+  "32B rules + schema": 159.897,
+  "32B rules + thinking + schema s0": 944.342
+ },
+ "trunc": {
+  "4B rules + schema": 0.0,
+  "8B rules + schema": 0.0,
+  "32B rules + schema": 0.0,
+  "32B rules + thinking + schema s0": 0.0
+ },
+ "lenient": {
+  "4B rules + schema": 12.4,
+  "8B rules + schema": 24.9,
+  "32B rules + schema": 56.1,
+  "32B rules + thinking + schema s0": 95.7
+ },
+ "canary": {
+  "4B rules + schema": {
+   "truncated": 0,
+   "unparseable": 0,
+   "schema_invalid": 0,
+   "fenced": 0
+  },
+  "8B rules + schema": {
+   "truncated": 0,
+   "unparseable": 0,
+   "schema_invalid": 0,
+   "fenced": 0
+  },
+  "32B rules + schema": {
+   "truncated": 0,
+   "unparseable": 0,
+   "schema_invalid": 0,
+   "fenced": 0
+  },
+  "32B rules + thinking + schema s0": {
+   "truncated": 0,
+   "unparseable": 0,
+   "schema_invalid": 0,
+   "fenced": 0
+  }
+ },
+ "missing": [],
+ "best": "32B rules + thinking + schema s0",
+ "tests": [
+  {
+   "hyp": "primary",
+   "x": "4B+metar",
+   "y": "32B rules + thinking + schema s0",
+   "diff": 4.13333333333334,
+   "lo": 2.8666666666666742,
+   "hi": 5.466666666666669,
+   "verdict": "adapter ahead",
+   "bootstrap": "item"
+  },
+  {
+   "hyp": "primary-cluster",
+   "x": "4B+metar",
+   "y": "32B rules + thinking + schema s0",
+   "diff": 4.13333333333334,
+   "lo": 2.4435130025429506,
+   "hi": 6.11805870163426,
+   "verdict": "adapter ahead",
+   "bootstrap": "station cluster"
+  },
+  {
+   "hyp": "rules effect",
+   "x": "4B rules + schema",
+   "y": "4B zero-shot + schema (B1)",
+   "diff": 8.4,
+   "lo": 6.5975,
+   "hi": 10.2,
+   "verdict": "descriptive"
+  },
+  {
+   "hyp": "rules effect",
+   "x": "8B rules + schema",
+   "y": "8B zero-shot + schema (gate)",
+   "diff": 4.5,
+   "lo": 2.1974999999999993,
+   "hi": 6.899999999999999,
+   "verdict": "descriptive"
+  },
+  {
+   "hyp": "rules effect",
+   "x": "32B rules + schema",
+   "y": "32B zero-shot + schema (gate)",
+   "diff": 18.0,
+   "lo": 14.799999999999997,
+   "hi": 21.200000000000003,
+   "verdict": "descriptive"
+  },
+  {
+   "hyp": "rules effect",
+   "x": "32B rules + thinking + schema s0",
+   "y": "32B thinking + schema s0 (gate)",
+   "diff": 6.1000000000000085,
+   "lo": 4.099999999999994,
+   "hi": 8.199999999999989,
+   "verdict": "descriptive"
+  }
+ ],
+ "n_stations": 73,
+ "calm_items": 268,
+ "calm_written_as_0": {
+  "4B rules + schema": 267,
+  "8B rules + schema": 209,
+  "32B rules + schema": 0,
+  "32B rules + thinking + schema s0": 0
+ },
+ "token_ratio_to_adapter": {
+  "4B rules + schema": 1.1081455967231428,
+  "8B rules + schema": 1.1122858871718488,
+  "32B rules + schema": 1.1163912679203127,
+  "32B rules + thinking + schema s0": 6.593339229193819
+ },
+ "token_counts_unreliable": [],
+ "rules": {
+  "bootstrap": 2000,
+  "rng": "numpy default_rng(0)",
+  "ci": "95% percentile",
+  "margin": 2.0
+ },
+ "void_reasons": [],
+ "status": "complete"
+}

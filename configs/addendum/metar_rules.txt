@@ -1,0 +1,21 @@
+Decoding rules (these are the exact rules used to produce the reference answers):
+1. Decode only the report body: everything before " RMK". A leading "METAR" or "SPECI" word is not part of it.
+2. Groups appear in this order: station, day-time, optional AUTO or COR, wind, optional variable-direction group, visibility, optional runway visual range groups, optional weather groups, sky condition, temperature/dewpoint, altimeter.
+3. station: the first group, copied as written (for example "KSFO").
+4. day and time_utc: the group DDHHMMZ gives day = DD as an integer and time_utc = "HH:MM" (for example 050355Z -> day 5, time_utc "03:55").
+5. AUTO and COR are skipped; they change no field.
+6. Wind group dddssKT or dddssGggKT (speed and gust have 2 or 3 digits): wind_dir_deg = ddd as an integer (for example 040 -> 40), wind_speed_kt = ss, wind_gust_kt = gg, or null when there is no G part. VRBssKT gives wind_dir_deg "VRB". 00000KT is calm: wind_dir_deg null, wind_speed_kt 0, wind_gust_kt null.
+7. A group like 180V240 (variable wind direction range) is skipped; it changes no field.
+8. Visibility in statute miles, group ending in SM: whole numbers as written (10SM -> 10.0); fractions as decimals (1/2SM -> 0.5, 1/4SM -> 0.25, 3/4SM -> 0.75); a whole number followed by a fraction in the next group is their sum (1 1/2SM -> 1.5, 2 1/4SM -> 2.25); the prefix M or P is dropped (M1/4SM -> 0.25, P6SM -> 6.0).
+9. Runway visual range groups (for example R28L/2400FT or R10/P6000FT/U) are skipped; they change no field.
+10. weather: every present-weather group between visibility (or runway visual range) and the sky condition, copied exactly as written including any +, - or VC prefix, in report order (for example ["-RA", "BR"], ["+TSRA"], ["VCSH"]). [] if there are none.
+11. clouds: CLR or SKC gives []. Otherwise one entry per layer group FEW, SCT, BKN, OVC or VV followed by three digits, in report order: cover = those letters, base_ft = the three digits times 100 (BKN008 -> 800, OVC250 -> 25000, VV002 -> 200). A CB or TCU suffix is dropped (BKN030CB -> cover "BKN", base_ft 3000).
+12. ceiling_ft: the lowest base_ft among BKN, OVC and VV layers; null if there is no such layer. FEW and SCT layers are never a ceiling.
+13. Temperature group TT/DD: temperature_c = TT and dewpoint_c = DD as integers, M meaning minus (M05 -> -5, 00 -> 0, M00 -> 0). If nothing follows the slash (for example 14/), dewpoint_c is null.
+14. altimeter_inhg: the group A followed by four digits, divided by 100 (A2997 -> 29.97, A3012 -> 30.12).
+15. flight_category from ceiling_ft and visibility_sm, taking the worse of the two (no ceiling counts as unlimited):
+    LIFR if ceiling_ft is below 500 or visibility_sm is below 1;
+    otherwise IFR if ceiling_ft is below 1000 or visibility_sm is below 3;
+    otherwise MVFR if ceiling_ft is 3000 or less or visibility_sm is 5 or less;
+    otherwise VFR.
+    Exact boundaries: ceiling 500 is IFR, 1000 is MVFR, 3000 is MVFR, 3100 is VFR; visibility 1 is IFR, 3 is MVFR, 5 is MVFR, 6 is VFR.

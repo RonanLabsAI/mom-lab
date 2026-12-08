@@ -1,0 +1,78 @@
+{
+  "n": 20,
+  "identical": 16,
+  "mismatches": [
+    {
+      "id": "ifeval-1005",
+      "target": "base3b",
+      "divergence": 99,
+      "gap": 0.3749999403953552,
+      "near_tie": false
+    },
+    {
+      "id": "gsm8k-1002",
+      "target": "base3b",
+      "divergence": 102,
+      "gap": 0.0,
+      "near_tie": true
+    },
+    {
+      "id": "mmlupro-3392",
+      "target": "base3b",
+      "divergence": 4,
+      "gap": 0.25,
+      "near_tie": false
+    },
+    {
+      "id": "bfcl-multiple_10",
+      "target": "base3b",
+      "divergence": 3,
+      "gap": 0.0,
+      "near_tie": true
+    }
+  ],
+  "per_target": {
+    "base3b": {
+      "target": "base3b",
+      "n": 20,
+      "identical": 16,
+      "mismatches": [
+        {
+          "id": "ifeval-1005",
+          "target": "base3b",
+          "divergence": 99,
+          "gap": 0.3749999403953552,
+          "near_tie": false
+        },
+        {
+          "id": "gsm8k-1002",
+          "target": "base3b",
+          "divergence": 102,
+          "gap": 0.0,
+          "near_tie": true
+        },
+        {
+          "id": "mmlupro-3392",
+          "target": "base3b",
+          "divergence": 4,
+          "gap": 0.25,
+          "near_tie": false
+        },
+        {
+          "id": "bfcl-multiple_10",
+          "target": "base3b",
+          "divergence": 3,
+          "gap": 0.0,
+          "near_tie": true
+        }
+      ],
+      "pass": false
+    }
+  },
+  "pass": false,
+  "consequence": "stop",
+  "router": "http://127.0.0.1:4001/v1",
+  "routes": {
+    "base3b": "research-mom-v1-base-granite41-3b"
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "n": 20,
+  "identical": 13,
+  "mismatches": [
+    {
+      "id": "lcb-3692",
+      "target": "base8b",
+      "divergence": 62,
+      "gap": 0.24999994039535522,
+      "near_tie": false
+    },
+    {
+      "id": "ifeval-1005",
+      "target": "base8b",
+      "divergence": 182,
+      "gap": 0.125,
+      "near_tie": false
+    },
+    {
+      "id": "gsm8k-1002",
+      "target": "base8b",
+      "divergence": 190,
+      "gap": 0.0,
+      "near_tie": true
+    },
+    {
+      "id": "mmlupro-3392",
+      "target": "base8b",
+      "divergence": 23,
+      "gap": 0.125,
+      "near_tie": false
+    },
+    {
+      "id": "gsm8k-1003",
+      "target": "base8b",
+      "divergence": 209,
+      "gap": 0.0,
+      "near_tie": true
+    },
+    {
+      "id": "test/algebra/1031.json",
+      "target": "base8b",
+      "divergence": 79,
+      "gap": 0.125,
+      "near_tie": false
+    },
+    {
+      "id": "flores-eng_Latn-spa_Latn-5",
+      "target": "base8b",
+      "divergence": 23,
+      "gap": 0.0,
+      "near_tie": true
+    }
+  ],
+  "per_target": {
+    "base8b": {
+      "target": "base8b",
+      "n": 20,
+      "identical": 13,
+      "mismatches": [
+        {
+          "id": "lcb-3692",
+          "target": "base8b",
+          "divergence": 62,
+          "gap": 0.24999994039535522,
+          "near_tie": false
+        },
+        {
+          "id": "ifeval-1005",
+          "target": "base8b",
+          "divergence": 182,
+          "gap": 0.125,
+          "near_tie": false
+        },
+        {
+          "id": "gsm8k-1002",
+          "target": "base8b",
+          "divergence": 190,
+          "gap": 0.0,
+          "near_tie": true
+        },
+        {
+          "id": "mmlupro-3392",
+          "target": "base8b",
+          "divergence": 23,
+          "gap": 0.125,
+          "near_tie": false
+        },
+        {
+          "id": "gsm8k-1003",
+          "target": "base8b",
+          "divergence": 209,
+          "gap": 0.0,
+          "near_tie": true
+        },
+        {
+          "id": "test/algebra/1031.json",
+          "target": "base8b",
+          "divergence": 79,
+          "gap": 0.125,
+          "near_tie": false
+        },
+        {
+          "id": "flores-eng_Latn-spa_Latn-5",
+          "target": "base8b",
+          "divergence": 23,
+          "gap": 0.0,
+          "near_tie": true
+        }
+      ],
+      "pass": false
+    }
+  },
+  "pass": false,
+  "consequence": "stop",
+  "router": "http://127.0.0.1:4001/v1",
+  "routes": {
+    "base8b": "research-mom-v1-base-granite41-8b"
+  }
+}

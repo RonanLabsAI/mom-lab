@@ -1,0 +1,612 @@
+diff --git a/scripts/make_distill.py b/scripts/make_distill.py
+index e450bca..30c490a 100644
+--- a/scripts/make_distill.py
++++ b/scripts/make_distill.py
+@@ -11,20 +11,69 @@ usage: .venv/bin/python -P scripts/make_distill.py --endpoint http://<station>:<
+ Resumable: answers are appended to <out>.partial (or <out>.<tag>.partial); a rerun skips ids present in ANY
+ <out>*.partial, so several servers can work disjoint shards (--only base: base-routed prompts, served without LoRA;
+ --only lora: adapter-routed prompts). Assembly merges every partial file.
++
++V1 (Granite, --size g3): routed domains come from configs/v1/routes.json (the "routes"
++list written by scripts/v1/routes.py; --routes overrides the path) and the output is
++data/mixtures/N14M/distill/g3.jsonl with the same partial/assembly logic. The g3
++request body omits chat_template_kwargs (card Deviation 1 / eval design: Granite's
++template ignores enable_thinking, so the rendered prompt is unchanged either way;
++omission is implemented here for the teacher and stated as such -- the Granite chat
++template itself was not read in this environment). Router mode (--api-key-file and
++--model-prefix): requests go to <endpoint>/v1/chat/completions with a Bearer key and
++model = PREFIX + <teacher>, teacher being the routed domain or "base".
++--pilot N writes a stratified sample to <out>.pilot.partial, reports drop rates to
++the pilot JSON (default data/mixtures/N14M/distill/g3.pilot.json), never assembles,
++and exits 2 when the card's stop rule fires.
+ """
+-import argparse, glob, json, os, threading
++import argparse, glob, json, os, random, sys, threading
+ from concurrent.futures import ThreadPoolExecutor
++from pathlib import Path
+ import urllib.error, urllib.request
+ 
+ ROUTES = {"17": ["code", "sql", "tools"], "4": ["sql", "tools"]}
++DOMAINS6 = ["math", "code", "sql", "tools", "translate", "general"]
++PILOT_SEED = 20261127
++DEFAULT_ROUTES = "configs/v1/routes.json"
++
++
++def request_body(model, user, include_chat_template_kwargs=True):
++    """Request body dict; key order matches the paper 3 body byte-for-byte when kwargs are sent."""
++    if include_chat_template_kwargs:
++        return {"model": model, "temperature": 0, "max_tokens": 4096,
++                "chat_template_kwargs": {"enable_thinking": False},
++                "messages": [{"role": "user", "content": user}]}
++    return {"model": model, "temperature": 0, "max_tokens": 4096,
++            "messages": [{"role": "user", "content": user}]}
++
++
++def routed_model(teacher, prefix=None):
++    """Router-mode model name: PREFIX + teacher (routed domain or "base"); unchanged without a prefix."""
++    return f"{prefix}{teacher}" if prefix else teacher
++
+ 
++def load_routed(size, routes_path=None):
++    """Routed domains for a size: ROUTES for paper 3 sizes, the routes.json "routes" list for g3."""
++    if size in ROUTES:
++        return list(ROUTES[size])
++    if size == "g3":
++        path = routes_path or DEFAULT_ROUTES
++        data = json.loads(Path(path).read_text(encoding="utf-8"))
++        return list(data["routes"])
++    raise ValueError(f"unknown size: {size}")
+ 
+-def chat(ep, model, user):
+-    body = json.dumps({"model": model, "temperature": 0, "max_tokens": 4096, "chat_template_kwargs": {"enable_thinking": False},
+-                       "messages": [{"role": "user", "content": user}]}).encode()
++
++routed_domains = load_routed
++
++
++def chat(ep, model, user, api_key=None, include_chat_template_kwargs=True):
++    body = json.dumps(request_body(model, user,
++                                   include_chat_template_kwargs=include_chat_template_kwargs)).encode()
++    headers = {"Content-Type": "application/json"}
++    if api_key:
++        headers["Authorization"] = f"Bearer {api_key}"
+     for _ in range(4):
+         try:
+-            req = urllib.request.Request(ep + "/v1/chat/completions", body, {"Content-Type": "application/json"})
++            req = urllib.request.Request(ep + "/v1/chat/completions", body, headers)
+             with urllib.request.urlopen(req, timeout=1200) as r:
+                 c = json.loads(r.read())["choices"][0]
+                 return c["message"]["content"], c.get("finish_reason")
+@@ -37,15 +86,97 @@ def chat(ep, model, user):
+     raise err
+ 
+ 
+-def main():
++def pilot_sample(rows, n, seed=PILOT_SEED):
++    """Stratified pilot sample: floor(N/6) per domain plus the remainder in DOMAINS6 order.
++
++    Each domain's pool is sorted by id before sampling with a single
++    random.Random(seed) drawn domain by domain in DOMAINS6 order.
++    """
++    by_domain = {d: sorted((r for r in rows if r["domain"] == d), key=lambda r: r["id"])
++                 for d in DOMAINS6}
++    base, rem = divmod(int(n), len(DOMAINS6))
++    rng = random.Random(seed)
++    out = []
++    for i, d in enumerate(DOMAINS6):
++        k = base + (1 if i < rem else 0)
++        pool = by_domain[d]
++        out.extend(rng.sample(pool, min(k, len(pool))) if k and pool else [])
++    return out
++
++
++stratified_pilot = pilot_sample
++
++
++def _is_dropped(rec):
++    return rec is None or rec.get("finish") != "stop" or not (rec.get("output") or "").strip()
++
++
++def pilot_report(sample_rows, answers):
++    """Per-domain and overall pilot drop report; stop per the card's distill-pilot rule.
++
++    answers: mapping id -> partial record (or an iterable of records).
++    Dropped = finish != stop, empty output, or error (including missing).
++    """
++    if not isinstance(answers, dict):
++        answers = {r["id"]: r for r in answers}
++    domains = {}
++    tot_n = tot_dropped = 0
++    for d in DOMAINS6:
++        rows_d = [r for r in sample_rows if r["domain"] == d]
++        dropped = sum(1 for r in rows_d if _is_dropped(answers.get(r["id"])))
++        n_d = len(rows_d)
++        domains[d] = {"n": n_d, "dropped": dropped,
++                      "drop_rate": (dropped / n_d) if n_d else 0.0}
++        tot_n += n_d
++        tot_dropped += dropped
++    overall = {"n": tot_n, "dropped": tot_dropped,
++               "drop_rate": (tot_dropped / tot_n) if tot_n else 0.0}
++    stop = overall["drop_rate"] > 0.05 or any(v["drop_rate"] > 0.10 for v in domains.values())
++    return {"domains": domains, "overall": overall, "stop": stop,
++            "n": tot_n, "dropped": tot_dropped, "drop_rate": overall["drop_rate"]}
++
++
++compute_pilot_report = pilot_report
++
++
++def main(argv=None):
+     ap = argparse.ArgumentParser()
+-    ap.add_argument("--endpoint", required=True); ap.add_argument("--size", required=True, choices=list(ROUTES))
++    ap.add_argument("--endpoint", required=True)
++    ap.add_argument("--size", required=True, choices=list(ROUTES) + ["g3"])
+     ap.add_argument("--workers", type=int, default=256); ap.add_argument("--limit", type=int)
+     ap.add_argument("--only", choices=["base", "lora"]); ap.add_argument("--tag")
+-    a = ap.parse_args()
+-    os.makedirs("data/mixtures/N14M/distill", exist_ok=True)
+-    out = f"data/mixtures/N14M/distill/{a.size}.jsonl"; part = out + (f".{a.tag}" if a.tag else "") + ".partial"
+-    rows = [json.loads(l) for l in open("data/mixtures/N14M/pooled.jsonl")][: a.limit or None]
++    ap.add_argument("--domain", action="append", default=None,
++                    help="Deviation 3: only prompts of these training domains (one merged teacher server at a time)")
++    ap.add_argument("--routes", default=DEFAULT_ROUTES,
++                    help="routes.json holding the g3 routed list under 'routes' (g3 only)")
++    ap.add_argument("--api-key-file", help="file holding the router key (Bearer, never logged)")
++    ap.add_argument("--model-prefix", default=None,
++                    help="router model prefix; request model is PREFIX + <routed domain or base>")
++    ap.add_argument("--pilot", type=int, default=None,
++                    help="stratified pilot of N prompts (g3 card rule); never assembles")
++    ap.add_argument("--pilot-out", "--pilot-json", dest="pilot_out", default=None,
++                    help="pilot report JSON (default: <out> with .pilot.json suffix)")
++    ap.add_argument("--pooled", default="data/mixtures/N14M/pooled.jsonl")
++    ap.add_argument("--out", default=None, help="output jsonl (default: data/mixtures/N14M/distill/<size>.jsonl)")
++    a = ap.parse_args(argv)
++    out = a.out or f"data/mixtures/N14M/distill/{a.size}.jsonl"
++    parent = os.path.dirname(out)
++    if parent:
++        os.makedirs(parent, exist_ok=True)
++    routed = load_routed(a.size, a.routes)
++    api_key = Path(a.api_key_file).expanduser().read_text().strip() if a.api_key_file else None
++    include_kwargs = a.size != "g3"
++    prefix = a.model_prefix or ""
++    rows = [json.loads(l) for l in open(a.pooled)][: a.limit or None]
++    if a.pilot is not None:
++        working = pilot_sample(rows, a.pilot)
++        part = out + ".pilot.partial"
++        pilot_out = a.pilot_out or (out[:-len(".jsonl")] + ".pilot.json" if out.endswith(".jsonl")
++                                    else out + ".pilot.json")
++    else:
++        working = rows
++        part = out + (f".{a.tag}" if a.tag else "") + ".partial"
++        pilot_out = None
+     done = set()
+     for pf in glob.glob(out + "*.partial"):
+         for l in open(pf):
+@@ -53,24 +184,43 @@ def main():
+     lock = threading.Lock(); f = open(part, "a")
+ 
+     def run(r):
+-        model = r["domain"] if r["domain"] in ROUTES[a.size] else "base"
+-        text, fin = chat(a.endpoint, model, r["messages"][0]["content"])
+-        rec = {"id": r["id"], "teacher": model, "finish": fin, "output": text}
++        teacher = r["domain"] if r["domain"] in routed else "base"
++        model = routed_model(teacher, prefix)
++        text, fin = chat(a.endpoint, model, r["messages"][0]["content"],
++                         api_key=api_key, include_chat_template_kwargs=include_kwargs)
++        rec = {"id": r["id"], "teacher": teacher, "finish": fin, "output": text}
+         with lock:
+             f.write(json.dumps(rec, ensure_ascii=False) + "\n"); f.flush()
+-    routed = lambda r: r["domain"] in ROUTES[a.size]
+-    todo = [r for r in rows if r["id"] not in done and (not a.only or (a.only == "lora") == routed(r))]
+-    print(f"todo {len(todo)} of {len(rows)}", flush=True)
++    is_routed = lambda r: r["domain"] in routed
++    if a.domain and a.only == "lora" and any(d not in routed for d in a.domain):
++        raise SystemExit(f"--domain {a.domain}: not all routed ({routed}); unrouted prompts go to the base")
++    todo = [r for r in working if r["id"] not in done and (not a.only or (a.only == "lora") == is_routed(r))
++            and (not a.domain or r["domain"] in a.domain)]
++    print(f"todo {len(todo)} of {len(working)}", flush=True)
+     with ThreadPoolExecutor(a.workers) as ex:
+         list(ex.map(run, todo))
+     f.close()
++    if a.pilot is not None:
++        ans = {}
++        for pf in sorted(glob.glob(out + "*.partial")):
++            for l in open(pf):
++                d = json.loads(l); ans[d["id"]] = d
++        report = pilot_report(working, ans)
++        text = json.dumps(report, indent=2)
++        print(text, flush=True)
++        pparent = os.path.dirname(pilot_out)
++        if pparent:
++            os.makedirs(pparent, exist_ok=True)
++        Path(pilot_out).write_text(text + "\n", encoding="utf-8")
++        print(f"pilot report: {pilot_out} stop={report['stop']}", flush=True)
++        return 2 if report["stop"] else 0
+     ans = {}
+     for pf in sorted(glob.glob(out + "*.partial")):
+         for l in open(pf):
+             d = json.loads(l); ans[d["id"]] = d
+     if any(r["id"] not in ans for r in rows):
+         print(f"shard done; {sum(r['id'] not in ans for r in rows)} prompts still unanswered: not assembling", flush=True)
+-        return
++        return 0
+     kept = 0; dropped = {}
+     with open(out, "w") as g:
+         for r in rows:
+@@ -83,7 +233,8 @@ def main():
+             n["teacher"] = d["teacher"]; kept += 1
+             g.write(json.dumps(n, ensure_ascii=False) + "\n")
+     print(f"size {a.size}: kept {kept}, dropped {dropped}", flush=True)
++    return 0
+ 
+ 
+ if __name__ == "__main__":
+-    main()
++    sys.exit(main())
+diff --git a/scripts/memory_report.py b/scripts/memory_report.py
+index 096b510..60ec992 100644
+--- a/scripts/memory_report.py
++++ b/scripts/memory_report.py
+@@ -4,8 +4,18 @@ multilingual-e5-small checkpoint (fp32, as served on CPU or GPU); KV = batch * c
+ * 2 bytes. Primary operating point: batch 1 x 8,192 tokens (max-model-len); secondary: batch 16 x 4,096.
+ Cross-check: vLLM "Model loading took X GiB" lines from servers started this session.
+ usage: .venv/bin/python -P scripts/memory_report.py   -> results/analysis/memory_report.json
++
++V1 (Granite) mode, no fetching and no ssh: config.json paths are arguments, parameter counts are
++computed from the config (tied embeddings counted once), weights are bf16, adapters are rank-16
++LoRA in bf16, and the H2-G ratio is G3 + adapters + router vs G8, both with bf16 KV at batch 1 x 8192.
++usage: python3 scripts/memory_report.py --g3-config <config.json> --g8-config <config.json>
++       [--router-bytes N | --router-path P] [--adapters 2] [--out configs/v1/memory.json]
+ """
+-import json, os, subprocess
++import argparse
++import json
++import os
++import subprocess
++import sys
+ 
+ HOST = "station-b"
+ MODELS = {"1.7B": "Qwen__Qwen3-1.7B", "4B": "Qwen__Qwen3-4B", "8B": "Qwen__Qwen3-8B",
+@@ -13,6 +23,149 @@ MODELS = {"1.7B": "Qwen__Qwen3-1.7B", "4B": "Qwen__Qwen3-4B", "8B": "Qwen__Qwen3
+ ADAPTERS = {"1.7B": ["pt17-lora16-code-lr2e-4", "pt17-lora16-sql-lr2e-4", "pt17-lora16-tools-lr2e-4"],
+             "4B": ["pt4-lora16-sql-lr2e-4", "pt4-lora16-tools-lr2e-4"]}
+ POINTS = {"b1x8192": (1, 8192), "b16x4096": (16, 4096)}
++LORA_TARGETS = ("q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj")
++
++
++def head_dim(cfg) -> int:
++    """head_dim from the config, or hidden_size / num_attention_heads when the key is absent (Granite)."""
++    if cfg.get("head_dim"):
++        return int(cfg["head_dim"])
++    return int(cfg["hidden_size"]) // int(cfg["num_attention_heads"])
++
++
++def kv_bytes(cfg, batch, ctx) -> int:
++    return (int(batch) * int(ctx) * 2 * int(cfg["num_hidden_layers"]) * int(cfg["num_key_value_heads"])
++            * head_dim(cfg) * 2)
++
++
++# Backwards-compatible name used by the legacy report below.
++def kv(size_key, b, t, cfg_by_key=None):
++    c = (cfg_by_key or _LEGACY_CFG)[size_key.split("-")[0]]
++    return b * t * 2 * c["num_hidden_layers"] * c["num_key_value_heads"] * c.get("head_dim", c["hidden_size"] // c["num_attention_heads"]) * 2
++
++
++def param_count(cfg) -> int:
++    """Parameters computed from a decoder config; tied embeddings (and a tied lm_head) counted once."""
++    hidden = int(cfg["hidden_size"]); layers = int(cfg["num_hidden_layers"])
++    heads = int(cfg["num_attention_heads"]); kv_heads = int(cfg["num_key_value_heads"])
++    vocab = int(cfg["vocab_size"]); inter = int(cfg["intermediate_size"])
++    hd = head_dim(cfg); q_dim = heads * hd; kv_dim = kv_heads * hd
++    attn = hidden * q_dim + 2 * hidden * kv_dim + q_dim * hidden
++    if cfg.get("attention_bias"):
++        attn += q_dim + 2 * kv_dim + hidden
++    mlp = 3 * hidden * inter
++    if cfg.get("mlp_bias"):
++        mlp += 2 * inter + hidden
++    total = vocab * hidden + layers * (attn + mlp + 2 * hidden) + hidden
++    if not cfg.get("tie_word_embeddings", False):
++        total += vocab * hidden
++    return int(total)
++
++
++def lora_adapter_params(cfg, rank=16) -> int:
++    """Trainable LoRA parameters in one rank-<rank> adapter over q/k/v/o/gate/up/down, per layer."""
++    hidden = int(cfg["hidden_size"]); inter = int(cfg["intermediate_size"])
++    hd = head_dim(cfg); q_dim = int(cfg["num_attention_heads"]) * hd; kv_dim = int(cfg["num_key_value_heads"]) * hd
++    dims = {"q_proj": (hidden, q_dim), "k_proj": (hidden, kv_dim), "v_proj": (hidden, kv_dim),
++            "o_proj": (q_dim, hidden), "gate_proj": (hidden, inter), "up_proj": (hidden, inter),
++            "down_proj": (inter, hidden)}
++    per_layer = sum(int(rank) * (i + o) for i, o in dims.values())
++    return int(int(cfg["num_hidden_layers"]) * per_layer)
++
++
++def v1_memory_report(g3_cfg, g8_cfg, router_bytes=0, adapters=2, batch=1, ctx=8192, rank=16,
++                     g3_weight_bytes=None, g8_weight_bytes=None) -> dict:
++    """Weights = on-disk safetensors bytes when given (paper 3's measure; Granite 8B stores lm_head separately
++    although its config says tied), else 2 bytes x the config parameter count."""
++    g3_w = int(g3_weight_bytes) if g3_weight_bytes else param_count(g3_cfg) * 2
++    g8_w = int(g8_weight_bytes) if g8_weight_bytes else param_count(g8_cfg) * 2
++    per_adapter = lora_adapter_params(g3_cfg, rank=rank) * 2  # bf16 adapter bytes
++    g3_kv = kv_bytes(g3_cfg, batch, ctx)
++    g8_kv = kv_bytes(g8_cfg, batch, ctx)
++    g8_total = g8_w + g8_kv
++    by_count = {}
++    for n in range(1, 7):
++        total = g3_w + n * per_adapter + int(router_bytes) + g3_kv
++        by_count[str(n)] = {"adapters": n, "adapters_bytes": n * per_adapter,
++                            "total_b1x8192": total, "total_b1x8192_GB": round(total / 1e9, 3),
++                            "ratio_vs_g8": total / g8_total if g8_total else None}
++    chosen = by_count[str(int(adapters))]
++    return {
++        "batch": int(batch), "ctx": int(ctx), "rank": int(rank), "adapters": int(adapters),
++        "router_bytes": int(router_bytes),
++        "params": {"G3": param_count(g3_cfg), "G8": param_count(g8_cfg),
++                   "adapter_one": lora_adapter_params(g3_cfg, rank=rank)},
++        "systems": {
++            "G3": {"weights": g3_w, "kv_b1x8192": g3_kv, "head_dim": head_dim(g3_cfg)},
++            "G8": {"weights": g8_w, "kv_b1x8192": g8_kv, "head_dim": head_dim(g8_cfg)},
++            "G3_library": {"weights": g3_w, "adapters_bytes": chosen["adapters_bytes"],
++                           "router": int(router_bytes), "kv_b1x8192": g3_kv,
++                           "total_b1x8192": chosen["total_b1x8192"],
++                           "total_b1x8192_GB": chosen["total_b1x8192_GB"]},
++        },
++        "g8_total_b1x8192": g8_total, "g8_total_b1x8192_GB": round(g8_total / 1e9, 3),
++        "by_adapter_count": by_count,
++        "h2g_ratio": chosen["ratio_vs_g8"],
++    }
++
++
++def _default_router_bytes():
++    try:
++        from huggingface_hub import try_to_load_from_cache
++        p = try_to_load_from_cache("intfloat/multilingual-e5-small", "model.safetensors")
++        if isinstance(p, str) and os.path.exists(p):
++            return os.path.getsize(p)
++    except Exception:
++        pass
++    return 0
++
++
++def _load_config(path):
++    with open(path, encoding="utf-8") as f:
++        return json.load(f)
++
++
++def v1_main(argv=None) -> int:
++    ap = argparse.ArgumentParser(description="V1 Granite memory report")
++    ap.add_argument("--g3-config", required=True)
++    ap.add_argument("--g8-config", required=True)
++    ap.add_argument("--router-bytes", type=int, default=None)
++    ap.add_argument("--router-path", default=None, help="file whose size is the router cost")
++    ap.add_argument("--adapters", type=int, default=2)
++    ap.add_argument("--rank", type=int, default=16)
++    ap.add_argument("--out", default="configs/v1/memory.json")
++    ap.add_argument("--g3-weight-bytes", type=int, default=None, help="on-disk safetensors bytes (paper 3 measure)")
++    ap.add_argument("--g8-weight-bytes", type=int, default=None)
++    a = ap.parse_args(argv)
++    if a.router_path:
++        router = os.path.getsize(a.router_path)
++    elif a.router_bytes is not None:
++        router = a.router_bytes
++    else:
++        router = _default_router_bytes()
++    if router == 0:
++        print("warning: router bytes are 0 (pass --router-bytes or --router-path)", file=sys.stderr)
++    rep = v1_memory_report(_load_config(a.g3_config), _load_config(a.g8_config),
++                           router_bytes=router, adapters=a.adapters, rank=a.rank,
++                           g3_weight_bytes=a.g3_weight_bytes, g8_weight_bytes=a.g8_weight_bytes)
++    rep["weights_source"] = "safetensors bytes on disk" if a.g3_weight_bytes and a.g8_weight_bytes else "config"
++    if a.out:
++        os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
++        with open(a.out, "w", encoding="utf-8") as f:
++            json.dump(rep, f, indent=1)
++    print(f"{'adapters':>8s} {'G3 library GB':>14s} {'ratio vs G8':>12s}")
++    for n in range(1, 7):
++        row = rep["by_adapter_count"][str(n)]
++        print(f"{n:8d} {row['total_b1x8192_GB']:14.3f} {row['ratio_vs_g8']:12.3f}")
++    print(f"H2-G ratio ({a.adapters} adapters): {rep['h2g_ratio']:.3f} "
++          f"(G3 library {rep['systems']['G3_library']['total_b1x8192_GB']:.3f} GB vs G8 {rep['g8_total_b1x8192_GB']:.3f} GB)")
++    if a.out:
++        print(f"wrote {a.out}")
++    return 0
++
++
++# --- legacy paper-3 report (unchanged output; run only as __main__ with no V1 args) ---
++_LEGACY_CFG = {}
+ 
+ 
+ def sh(cmd):
+@@ -23,42 +176,57 @@ def size(path_glob):
+     return int(sh(f"du -bc {path_glob} | tail -1").split()[0])
+ 
+ 
+-cfg = {k: json.loads(sh(f"cat /models/hf/{m}/config.json")) for k, m in MODELS.items() if "-" not in k}
+-W = {k: size(f"/models/hf/{m}/*.safetensors") for k, m in MODELS.items()}
+-AD = {k: sum(size(f"~/mom-lab/adapters/{a}/adapter_model.safetensors") for a in v) for k, v in ADAPTERS.items()}
+-ROUTER = os.path.getsize(os.path.expanduser("~/.cache/huggingface/hub/models--intfloat--multilingual-e5-small/snapshots/"
+-                                             "614241f622f53c4eeff9890bdc4f31cfecc418b3/model.safetensors"))  # resolves the blob link
++def legacy_main() -> int:
++    global _LEGACY_CFG
++    cfg = {k: json.loads(sh(f"cat /models/hf/{m}/config.json")) for k, m in MODELS.items() if "-" not in k}
++    _LEGACY_CFG = cfg
++    W = {k: size(f"/models/hf/{m}/*.safetensors") for k, m in MODELS.items()}
++    AD = {k: sum(size(f"~/mom-lab/adapters/{a}/adapter_model.safetensors") for a in v) for k, v in ADAPTERS.items()}
++    ROUTER = os.path.getsize(os.path.expanduser("~/.cache/huggingface/hub/models--intfloat--multilingual-e5-small/snapshots/"
++                                                 "614241f622f53c4eeff9890bdc4f31cfecc418b3/model.safetensors"))  # resolves the blob link
+ 
++    def kv_for(size_key, b, t):
++        c = cfg[size_key.split("-")[0]]
++        return b * t * 2 * c["num_hidden_layers"] * c["num_key_value_heads"] * c.get("head_dim", c["hidden_size"] // c["num_attention_heads"]) * 2
+ 
+-def kv(size_key, b, t):
+-    c = cfg[size_key.split("-")[0]]
+-    return b * t * 2 * c["num_hidden_layers"] * c["num_key_value_heads"] * c.get("head_dim", c["hidden_size"] // c["num_attention_heads"]) * 2
++    SYSTEMS = {  # name -> (weights key, adapters key or None, router?)
++        "Qwen3-1.7B": ("1.7B", None, False), "Qwen3-1.7B + 3 LoRA (code,sql,tools) + router": ("1.7B", "1.7B", True),
++        "Qwen3-1.7B + 3 full-FT replay specialists + router": ("1.7B", "x3", True),
++        "Qwen3-4B": ("4B", None, False), "Qwen3-4B + 2 LoRA (sql,tools) + router": ("4B", "4B", True),
++        "Qwen3-8B": ("8B", None, False),
++        "Qwen3-4B AWQ": ("4B-AWQ", None, False), "Qwen3-4B AWQ + 2 LoRA + router": ("4B-AWQ", "4B", True),
++        "Qwen3-8B AWQ": ("8B-AWQ", None, False), "Qwen3-4B FP8": ("4B-FP8", None, False), "Qwen3-8B FP8": ("8B-FP8", None, False),
++    }
++    rep = {"bytes": {"weights": W, "adapters": AD, "router": ROUTER}, "systems": {}}
++    for name, (wk, ak, r) in SYSTEMS.items():
++        wt = W[wk] * (4 if ak == "x3" else 1)
++        ad = AD.get(ak, 0) if ak and ak != "x3" else 0
++        row = {"weights": wt, "adapters": ad, "router": ROUTER if r else 0}
++        for p, (b, t) in POINTS.items():
++            row[f"kv_{p}"] = kv_for(wk, b, t)
++            row[f"total_{p}_GB"] = round((wt + ad + row["router"] + row[f"kv_{p}"]) / 1e9, 3)
++        rep["systems"][name] = row
++    ref = rep["systems"]["Qwen3-8B"]["total_b1x8192_GB"]; ref_awq = rep["systems"]["Qwen3-8B AWQ"]["total_b1x8192_GB"]
++    rep["h2_ratio_bf16"] = rep["systems"]["Qwen3-4B + 2 LoRA (sql,tools) + router"]["total_b1x8192_GB"] / ref
++    rep["h2_ratio_awq"] = rep["systems"]["Qwen3-4B AWQ + 2 LoRA + router"]["total_b1x8192_GB"] / ref_awq
++    os.makedirs("results/analysis", exist_ok=True)
++    json.dump(rep, open("results/analysis/memory_report.json", "w"), indent=1)
++    print(f"{'system':52s} {'b1x8192 GB':>11s} {'b16x4096 GB':>12s}")
++    for n, r in rep["systems"].items():
++        print(f"{n:52s} {r['total_b1x8192_GB']:11.2f} {r['total_b16x4096_GB']:12.2f}")
++    print(f"H2 memory ratio (4B+LoRA+router / 8B, b1x8192): bf16 {rep['h2_ratio_bf16']:.3f}; AWQ {rep['h2_ratio_awq']:.3f}")
++    print("router bytes", ROUTER, "; adapters", AD)
++    return 0
++
++
++def main(argv=None) -> int:
++    argv = list(sys.argv[1:] if argv is None else argv)
++    if any(a.startswith("--g3-config") or a.startswith("--g8-config") for a in argv):
++        return v1_main(argv)
++    if argv:  # unknown args: let the V1 parser report them (it requires both configs)
++        return v1_main(argv)
++    return legacy_main()
+ 
+ 
+-SYSTEMS = {  # name -> (weights key, adapters key or None, router?)
+-    "Qwen3-1.7B": ("1.7B", None, False), "Qwen3-1.7B + 3 LoRA (code,sql,tools) + router": ("1.7B", "1.7B", True),
+-    "Qwen3-1.7B + 3 full-FT replay specialists + router": ("1.7B", "x3", True),
+-    "Qwen3-4B": ("4B", None, False), "Qwen3-4B + 2 LoRA (sql,tools) + router": ("4B", "4B", True),
+-    "Qwen3-8B": ("8B", None, False),
+-    "Qwen3-4B AWQ": ("4B-AWQ", None, False), "Qwen3-4B AWQ + 2 LoRA + router": ("4B-AWQ", "4B", True),
+-    "Qwen3-8B AWQ": ("8B-AWQ", None, False), "Qwen3-4B FP8": ("4B-FP8", None, False), "Qwen3-8B FP8": ("8B-FP8", None, False),
+-}
+-rep = {"bytes": {"weights": W, "adapters": AD, "router": ROUTER}, "systems": {}}
+-for name, (wk, ak, r) in SYSTEMS.items():
+-    wt = W[wk] * (4 if ak == "x3" else 1)
+-    ad = AD.get(ak, 0) if ak and ak != "x3" else 0
+-    row = {"weights": wt, "adapters": ad, "router": ROUTER if r else 0}
+-    for p, (b, t) in POINTS.items():
+-        row[f"kv_{p}"] = kv(wk, b, t)
+-        row[f"total_{p}_GB"] = round((wt + ad + row["router"] + row[f"kv_{p}"]) / 1e9, 3)
+-    rep["systems"][name] = row
+-ref = rep["systems"]["Qwen3-8B"]["total_b1x8192_GB"]; ref_awq = rep["systems"]["Qwen3-8B AWQ"]["total_b1x8192_GB"]
+-rep["h2_ratio_bf16"] = rep["systems"]["Qwen3-4B + 2 LoRA (sql,tools) + router"]["total_b1x8192_GB"] / ref
+-rep["h2_ratio_awq"] = rep["systems"]["Qwen3-4B AWQ + 2 LoRA + router"]["total_b1x8192_GB"] / ref_awq
+-os.makedirs("results/analysis", exist_ok=True)
+-json.dump(rep, open("results/analysis/memory_report.json", "w"), indent=1)
+-print(f"{'system':52s} {'b1x8192 GB':>11s} {'b16x4096 GB':>12s}")
+-for n, r in rep["systems"].items():
+-    print(f"{n:52s} {r['total_b1x8192_GB']:11.2f} {r['total_b16x4096_GB']:12.2f}")
+-print(f"H2 memory ratio (4B+LoRA+router / 8B, b1x8192): bf16 {rep['h2_ratio_bf16']:.3f}; AWQ {rep['h2_ratio_awq']:.3f}")
+-print("router bytes", ROUTER, "; adapters", AD)
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/scripts/trainq.py b/scripts/trainq.py
+index 1925888..9216437 100644
+--- a/scripts/trainq.py
++++ b/scripts/trainq.py
+@@ -90,7 +90,7 @@ while True:
+             pending.remove(job); continue
+         args = " ".join(job["args"])
+         data = " ".join(job["data"])
+-        cmd = f"cd ~/mom-lab && setsid nohup ./train_run.sh {gpu} {job['name']} {job['model']} {data} -- {args} > /dev/null 2>&1 < /dev/null &"
++        cmd = f"cd ~/mom-lab && setsid nohup ./{os.environ.get('TRAIN_RUN', 'train_run.sh')} {gpu} {job['name']} {job['model']} {data} -- {args} > /dev/null 2>&1 < /dev/null &"
+         sh(host, cmd)
+         st["running"][job["name"]] = slot; busy.add(slot); pending.remove(job)
+         EV.write(f"{time.strftime('%H:%M:%S')} START {job['name']} slot={slot}\n"); EV.flush()
+diff --git a/train/train.py b/train/train.py
+index d033bab..0b3d941 100644
+--- a/train/train.py
++++ b/train/train.py
+@@ -42,6 +42,41 @@ def parse():
+     return p.parse_args()
+ 
+ 
++_TURN_END = {}
++
++
++def turn_end(tok):
++    """The string the chat template writes after an assistant answer (V1 card, "Chat format").
++    Qwen3: "<|im_end|>\n" (paper 3 path, unchanged). Other families: read off the template itself by rendering a
++    probe conversation; the full conversation must continue the generation prompt exactly."""
++    key = id(tok)
++    if key not in _TURN_END:
++        if "<|im_end|>" in (tok.chat_template or ""):
++            _TURN_END[key] = "<|im_end|>\n"
++        else:
++            probe = [{"role": "user", "content": "x"}]
++            p = tok.apply_chat_template(probe, tokenize=False, add_generation_prompt=True, enable_thinking=False)
++            f = tok.apply_chat_template(probe + [{"role": "assistant", "content": "ANSWER"}], tokenize=False,
++                                        enable_thinking=False)
++            assert f.startswith(p + "ANSWER"), "chat template does not continue its generation prompt"
++            _TURN_END[key] = f[len(p) + len("ANSWER"):]
++    return _TURN_END[key]
++
++
++def chunked_loss(core, ids, att, lab, n_sup):
++    """Summed cross-entropy at supervised positions over n_sup, logits in chunks (vocab ~100-152K). Applies the
++    model's own output scaling (Granite: logits / logits_scaling, V1 card "Logit scaling"; Qwen: 1)."""
++    scale = float(getattr(core.config, "logits_scaling", 1.0) or 1.0)
++    hid = core.model(input_ids=ids, attention_mask=att).last_hidden_state
++    h = hid[:, :-1][lab[:, 1:] != -100]
++    tgt = lab[:, 1:][lab[:, 1:] != -100]
++    loss = 0.0
++    for c in range(0, h.size(0), 4096):
++        lg = core.lm_head(h[c:c + 4096]).float() / scale
++        loss = loss + torch.nn.functional.cross_entropy(lg, tgt[c:c + 4096], reduction="sum")
++    return loss / n_sup
++
++
+ def render(tok, ex, domain_tag):
+     msgs = [dict(m) for m in ex["messages"]]
+     assert msgs[-1]["role"] == "assistant", ex.get("id")
+@@ -54,7 +89,7 @@ def render(tok, ex, domain_tag):
+                                      enable_thinking=False)
+     # Tokenise prompt and answer separately (as at inference: the model continues after the prompt tokens).
+     p_ids = tok(prompt, add_special_tokens=False)["input_ids"]
+-    a_ids = tok(msgs[-1]["content"] + "<|im_end|>\n", add_special_tokens=False)["input_ids"]
++    a_ids = tok(msgs[-1]["content"] + turn_end(tok), add_special_tokens=False)["input_ids"]
+     f_ids = p_ids + a_ids
+     labels = [-100] * len(p_ids) + a_ids
+     return f_ids, labels
+@@ -164,18 +199,10 @@ def main():
+                 ids[r, :n] = torch.tensor(data[i][0]); lab[r, :n] = torch.tensor(data[i][1]); att[r, :n] = 1
+             ids, lab, att = ids.cuda(), lab.cuda(), att.cuda()
+             with torch.autocast("cuda", dtype=torch.bfloat16):
+-                hid = core.model(input_ids=ids, attention_mask=att).last_hidden_state
+-                # loss only at supervised positions; logits computed in chunks (vocab is ~152K)
+-                h = hid[:, :-1][lab[:, 1:] != -100]
+-                tgt = lab[:, 1:][lab[:, 1:] != -100]
+-                loss = 0.0
+-                for c in range(0, h.size(0), 4096):
+-                    lg = core.lm_head(h[c:c + 4096]).float()
+-                    loss = loss + torch.nn.functional.cross_entropy(lg, tgt[c:c + 4096], reduction="sum")
+-                loss = loss / n_sup
++                loss = chunked_loss(core, ids, att, lab, n_sup)  # supervised positions only
+             loss.backward(); loss_sum += loss.item()
+             seen += int(att.sum())
+-            del hid, h, loss
++            del loss
+         gn = torch.nn.utils.clip_grad_norm_(model.parameters(), args.clip).item()
+         opt.step(); sched.step(); opt.zero_grad(set_to_none=True)
+         rec = {"step": step + 1, "of": total, "epoch": epoch, "loss": round(loss_sum, 5), "gnorm": round(gn, 4),
+@@ -195,8 +222,9 @@ def save(model, tok, path, args, step):
+         if merged is None:  # epoch checkpoint: adapter only
+             tok.save_pretrained(path); return
+         model = merged
+-    # Base checkpoints stop only on <|endoftext|>; we train answers to end with <|im_end|>, so stop on both.
+-    im_end = tok.convert_tokens_to_ids("<|im_end|>")
++    # Base checkpoints stop only on <|endoftext|>; we train answers to end with the template's end-of-turn token
++    # (Qwen3 <|im_end|>; Granite <|end_of_text|>, already its eos), so stop on both.
++    im_end = tok.convert_tokens_to_ids(turn_end(tok).strip())
+     eos = model.generation_config.eos_token_id
+     eos = eos if isinstance(eos, list) else [eos]
+     if im_end not in eos:

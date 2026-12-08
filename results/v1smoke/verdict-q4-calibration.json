@@ -1,0 +1,162 @@
+{
+  "n": 20,
+  "identical": 10,
+  "mismatches": [
+    {
+      "id": "lcb-3692",
+      "target": "q4",
+      "divergence": 131,
+      "gap": 0.25,
+      "near_tie": false
+    },
+    {
+      "id": "mbpp-102",
+      "target": "q4",
+      "divergence": 27,
+      "gap": 0.0,
+      "near_tie": true
+    },
+    {
+      "id": "ifeval-1005",
+      "target": "q4",
+      "divergence": 150,
+      "gap": 0.125,
+      "near_tie": false
+    },
+    {
+      "id": "gsm8k-1002",
+      "target": "q4",
+      "divergence": 173,
+      "gap": 2.250000014901161,
+      "near_tie": false
+    },
+    {
+      "id": "flores-eng_Latn-spa_Latn-1",
+      "target": "q4",
+      "divergence": 0,
+      "gap": 0.125,
+      "near_tie": false
+    },
+    {
+      "id": "ifeval-1051",
+      "target": "q4",
+      "divergence": 50,
+      "gap": 0.0,
+      "near_tie": true
+    },
+    {
+      "id": "mmlupro-3392",
+      "target": "q4",
+      "divergence": 4,
+      "gap": 0.0,
+      "near_tie": true
+    },
+    {
+      "id": "gsm8k-1003",
+      "target": "q4",
+      "divergence": 273,
+      "gap": 3.5000000316649675,
+      "near_tie": false
+    },
+    {
+      "id": "test/algebra/1031.json",
+      "target": "q4",
+      "divergence": 446,
+      "gap": 0.25,
+      "near_tie": false
+    },
+    {
+      "id": "bird-dev-10",
+      "target": "q4",
+      "divergence": 6,
+      "gap": 1.25,
+      "near_tie": false
+    }
+  ],
+  "per_target": {
+    "q4": {
+      "target": "q4",
+      "n": 20,
+      "identical": 10,
+      "mismatches": [
+        {
+          "id": "lcb-3692",
+          "target": "q4",
+          "divergence": 131,
+          "gap": 0.25,
+          "near_tie": false
+        },
+        {
+          "id": "mbpp-102",
+          "target": "q4",
+          "divergence": 27,
+          "gap": 0.0,
+          "near_tie": true
+        },
+        {
+          "id": "ifeval-1005",
+          "target": "q4",
+          "divergence": 150,
+          "gap": 0.125,
+          "near_tie": false
+        },
+        {
+          "id": "gsm8k-1002",
+          "target": "q4",
+          "divergence": 173,
+          "gap": 2.250000014901161,
+          "near_tie": false
+        },
+        {
+          "id": "flores-eng_Latn-spa_Latn-1",
+          "target": "q4",
+          "divergence": 0,
+          "gap": 0.125,
+          "near_tie": false
+        },
+        {
+          "id": "ifeval-1051",
+          "target": "q4",
+          "divergence": 50,
+          "gap": 0.0,
+          "near_tie": true
+        },
+        {
+          "id": "mmlupro-3392",
+          "target": "q4",
+          "divergence": 4,
+          "gap": 0.0,
+          "near_tie": true
+        },
+        {
+          "id": "gsm8k-1003",
+          "target": "q4",
+          "divergence": 273,
+          "gap": 3.5000000316649675,
+          "near_tie": false
+        },
+        {
+          "id": "test/algebra/1031.json",
+          "target": "q4",
+          "divergence": 446,
+          "gap": 0.25,
+          "near_tie": false
+        },
+        {
+          "id": "bird-dev-10",
+          "target": "q4",
+          "divergence": 6,
+          "gap": 1.25,
+          "near_tie": false
+        }
+      ],
+      "pass": false
+    }
+  },
+  "pass": false,
+  "consequence": "stop",
+  "router": "http://127.0.0.1:4001/v1",
+  "routes": {
+    "q4": "research-mom-p4e-base-R"
+  }
+}

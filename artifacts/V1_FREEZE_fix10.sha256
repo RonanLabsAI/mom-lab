@@ -1,0 +1,4 @@
+# stage fix10 2026-11-28 10:42:42 PST reason: Deviation 5 (cont.): b3-pooled run name in v1_analysis (and the test that pinned the old name)
+1580107388bc3e43a2a43dc8f5347dba6d2fcecdc439d39e5575299d3b8d38c1  preregs/2026-11-27-v1-granite.md
+197b0730a2bd55d6b09374a20d4bf31fed9f1c7dadd64b3d075f657509ab3c8d  scripts/v1/v1_analysis.py
+279c5f38a62c9689489933eb46fee24d3733e6dda6cd3fe89646c18ef8f0a67e  tests/test_v1_analysis.py

@@ -1,0 +1,144 @@
+{
+ "seed": 0,
+ "micro_tokens": 32768,
+ "epochs": 2,
+ "base_tokens_per_update": 65536,
+ "max_len": 8192,
+ "qwen_model": "Qwen/Qwen3-1.7B",
+ "granite_model": "ibm-granite/granite-4.1-3b",
+ "mixtures": {
+  "math": {
+   "file": "data/mixtures/N14M/spec/math.jsonl",
+   "rows": 29115,
+   "qwen": {
+    "kept_rows": 29115,
+    "dropped_rows": 0,
+    "tokens": 14117551,
+    "tokens_per_update": 65536,
+    "expected_updates": 307
+   },
+   "granite": {
+    "kept_rows": 29115,
+    "dropped_rows": 0,
+    "tokens": 13476351,
+    "tokens_per_update": 63471,
+    "expected_updates": 307
+   },
+   "tokens_per_update_granite": 63471
+  },
+  "code": {
+   "file": "data/mixtures/N14M/spec/code.jsonl",
+   "rows": 24901,
+   "qwen": {
+    "kept_rows": 24901,
+    "dropped_rows": 0,
+    "tokens": 14100046,
+    "tokens_per_update": 65536,
+    "expected_updates": 312
+   },
+   "granite": {
+    "kept_rows": 24901,
+    "dropped_rows": 0,
+    "tokens": 13721540,
+    "tokens_per_update": 63924,
+    "expected_updates": 312
+   },
+   "tokens_per_update_granite": 63924
+  },
+  "sql": {
+   "file": "data/mixtures/N14M/spec/sql.jsonl",
+   "rows": 67928,
+   "qwen": {
+    "kept_rows": 67928,
+    "dropped_rows": 0,
+    "tokens": 14272467,
+    "tokens_per_update": 65536,
+    "expected_updates": 340
+   },
+   "granite": {
+    "kept_rows": 67928,
+    "dropped_rows": 0,
+    "tokens": 13613512,
+    "tokens_per_update": 61849,
+    "expected_updates": 340
+   },
+   "tokens_per_update_granite": 61849
+  },
+  "tools": {
+   "file": "data/mixtures/N14M/spec/tools.jsonl",
+   "rows": 28501,
+   "qwen": {
+    "kept_rows": 28501,
+    "dropped_rows": 0,
+    "tokens": 14115386,
+    "tokens_per_update": 65536,
+    "expected_updates": 306
+   },
+   "granite": {
+    "kept_rows": 28501,
+    "dropped_rows": 0,
+    "tokens": 13650900,
+    "tokens_per_update": 63838,
+    "expected_updates": 306
+   },
+   "tokens_per_update_granite": 63838
+  },
+  "translate": {
+   "file": "data/mixtures/N14M/spec/translate.jsonl",
+   "rows": 174683,
+   "qwen": {
+    "kept_rows": 174683,
+    "dropped_rows": 0,
+    "tokens": 14699045,
+    "tokens_per_update": 65536,
+    "expected_updates": 342
+   },
+   "granite": {
+    "kept_rows": 174683,
+    "dropped_rows": 0,
+    "tokens": 14746421,
+    "tokens_per_update": 68246,
+    "expected_updates": 342
+   },
+   "tokens_per_update_granite": 68246
+  },
+  "general": {
+   "file": "data/mixtures/N14M/spec/general.jsonl",
+   "rows": 28110,
+   "qwen": {
+    "kept_rows": 28018,
+    "dropped_rows": 92,
+    "tokens": 12161106,
+    "tokens_per_update": 65536,
+    "expected_updates": 280
+   },
+   "granite": {
+    "kept_rows": 28010,
+    "dropped_rows": 100,
+    "tokens": 12655754,
+    "tokens_per_update": 81714,
+    "expected_updates": 280
+   },
+   "tokens_per_update_granite": 81714
+  },
+  "pooled": {
+   "file": "data/mixtures/N14M/pooled.jsonl",
+   "rows": 353238,
+   "qwen": {
+    "kept_rows": 353146,
+    "dropped_rows": 92,
+    "tokens": 83465601,
+    "tokens_per_update": 65536,
+    "expected_updates": 1989
+   },
+   "granite": {
+    "kept_rows": 353138,
+    "dropped_rows": 100,
+    "tokens": 81864478,
+    "tokens_per_update": 60898,
+    "expected_updates": 1989
+   },
+   "tokens_per_update_granite": 60898
+  }
+ }
+}

@@ -1,0 +1,43 @@
+{
+  "domains": {
+    "math": {
+      "n": 84,
+      "dropped": 2,
+      "drop_rate": 0.023809523809523808
+    },
+    "code": {
+      "n": 84,
+      "dropped": 0,
+      "drop_rate": 0.0
+    },
+    "sql": {
+      "n": 83,
+      "dropped": 0,
+      "drop_rate": 0.0
+    },
+    "tools": {
+      "n": 83,
+      "dropped": 0,
+      "drop_rate": 0.0
+    },
+    "translate": {
+      "n": 83,
+      "dropped": 0,
+      "drop_rate": 0.0
+    },
+    "general": {
+      "n": 83,
+      "dropped": 5,
+      "drop_rate": 0.060240963855421686
+    }
+  },
+  "overall": {
+    "n": 500,
+    "dropped": 7,
+    "drop_rate": 0.014
+  },
+  "stop": false,
+  "n": 500,
+  "dropped": 7,
+  "drop_rate": 0.014
+}

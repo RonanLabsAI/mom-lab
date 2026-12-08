@@ -1,0 +1,32 @@
+{
+  "sql-qwen3-4b-greedy": {
+    "reference": "results/partdB/base-qwen3-4b",
+    "n_ref": 2000,
+    "n_new": 2000,
+    "identical": 2000
+  },
+  "sql-4blib-greedy": {
+    "reference": "results/partdB/pt4-lora16-sql-lr2e-4",
+    "n_ref": 2000,
+    "n_new": 2000,
+    "identical": 2000
+  },
+  "sql-4blib-greedy-s1": {
+    "reference": "results/partdB/pt4-lora16-sql-lr2e-4-s1",
+    "n_ref": 2000,
+    "n_new": 2000,
+    "identical": 2000
+  },
+  "sql-4blib-greedy-s2": {
+    "reference": "results/partdB/pt4-lora16-sql-lr2e-4-s2",
+    "n_ref": 2000,
+    "n_new": 2000,
+    "identical": 2000
+  },
+  "sql-qwen3-8b-greedy": {
+    "reference": "results/partdB/base-qwen3-8b",
+    "n_ref": 2000,
+    "n_new": 2000,
+    "identical": 2000
+  }
+}

@@ -1,0 +1,218 @@
+{
+  "n": 20,
+  "identical": 6,
+  "mismatches": [
+    {
+      "id": "lcb-3692",
+      "target": "sqlfp8",
+      "divergence": 71,
+      "gap": 0.0,
+      "near_tie": true
+    },
+    {
+      "id": "ifeval-1005",
+      "target": "sqlfp8",
+      "divergence": 3,
+      "gap": 0.25,
+      "near_tie": false
+    },
+    {
+      "id": "mmlupro-7921",
+      "target": "sqlfp8",
+      "divergence": 3,
+      "gap": 0.0,
+      "near_tie": true
+    },
+    {
+      "id": "test/algebra/1004.json",
+      "target": "sqlfp8",
+      "divergence": 21,
+      "gap": 0.0,
+      "near_tie": true
+    },
+    {
+      "id": "flores-eng_Latn-spa_Latn-1",
+      "target": "sqlfp8",
+      "divergence": 60,
+      "gap": 0.4999999403953552,
+      "near_tie": false
+    },
+    {
+      "id": "lcb-3696",
+      "target": "sqlfp8",
+      "divergence": 27,
+      "gap": 0.0,
+      "near_tie": true
+    },
+    {
+      "id": "mbpp-103",
+      "target": "sqlfp8",
+      "divergence": 13,
+      "gap": 0.0,
+      "near_tie": true
+    },
+    {
+      "id": "ifeval-1051",
+      "target": "sqlfp8",
+      "divergence": 25,
+      "gap": 0.25,
+      "near_tie": false
+    },
+    {
+      "id": "mmlupro-3392",
+      "target": "sqlfp8",
+      "divergence": 48,
+      "gap": 0.25,
+      "near_tie": false
+    },
+    {
+      "id": "gsm8k-1003",
+      "target": "sqlfp8",
+      "divergence": 0,
+      "gap": 0.125,
+      "near_tie": false
+    },
+    {
+      "id": "test/algebra/1031.json",
+      "target": "sqlfp8",
+      "divergence": 0,
+      "gap": 0.25,
+      "near_tie": false
+    },
+    {
+      "id": "bird-dev-10",
+      "target": "sqlfp8",
+      "divergence": 5,
+      "gap": 0.125,
+      "near_tie": false
+    },
+    {
+      "id": "bfcl-multiple_10",
+      "target": "sqlfp8",
+      "divergence": 9,
+      "gap": 0.375,
+      "near_tie": false
+    },
+    {
+      "id": "flores-eng_Latn-spa_Latn-5",
+      "target": "sqlfp8",
+      "divergence": 24,
+      "gap": 0.375,
+      "near_tie": false
+    }
+  ],
+  "per_target": {
+    "sqlfp8": {
+      "target": "sqlfp8",
+      "n": 20,
+      "identical": 6,
+      "mismatches": [
+        {
+          "id": "lcb-3692",
+          "target": "sqlfp8",
+          "divergence": 71,
+          "gap": 0.0,
+          "near_tie": true
+        },
+        {
+          "id": "ifeval-1005",
+          "target": "sqlfp8",
+          "divergence": 3,
+          "gap": 0.25,
+          "near_tie": false
+        },
+        {
+          "id": "mmlupro-7921",
+          "target": "sqlfp8",
+          "divergence": 3,
+          "gap": 0.0,
+          "near_tie": true
+        },
+        {
+          "id": "test/algebra/1004.json",
+          "target": "sqlfp8",
+          "divergence": 21,
+          "gap": 0.0,
+          "near_tie": true
+        },
+        {
+          "id": "flores-eng_Latn-spa_Latn-1",
+          "target": "sqlfp8",
+          "divergence": 60,
+          "gap": 0.4999999403953552,
+          "near_tie": false
+        },
+        {
+          "id": "lcb-3696",
+          "target": "sqlfp8",
+          "divergence": 27,
+          "gap": 0.0,
+          "near_tie": true
+        },
+        {
+          "id": "mbpp-103",
+          "target": "sqlfp8",
+          "divergence": 13,
+          "gap": 0.0,
+          "near_tie": true
+        },
+        {
+          "id": "ifeval-1051",
+          "target": "sqlfp8",
+          "divergence": 25,
+          "gap": 0.25,
+          "near_tie": false
+        },
+        {
+          "id": "mmlupro-3392",
+          "target": "sqlfp8",
+          "divergence": 48,
+          "gap": 0.25,
+          "near_tie": false
+        },
+        {
+          "id": "gsm8k-1003",
+          "target": "sqlfp8",
+          "divergence": 0,
+          "gap": 0.125,
+          "near_tie": false
+        },
+        {
+          "id": "test/algebra/1031.json",
+          "target": "sqlfp8",
+          "divergence": 0,
+          "gap": 0.25,
+          "near_tie": false
+        },
+        {
+          "id": "bird-dev-10",
+          "target": "sqlfp8",
+          "divergence": 5,
+          "gap": 0.125,
+          "near_tie": false
+        },
+        {
+          "id": "bfcl-multiple_10",
+          "target": "sqlfp8",
+          "divergence": 9,
+          "gap": 0.375,
+          "near_tie": false
+        },
+        {
+          "id": "flores-eng_Latn-spa_Latn-5",
+          "target": "sqlfp8",
+          "divergence": 24,
+          "gap": 0.375,
+          "near_tie": false
+        }
+      ],
+      "pass": false
+    }
+  },
+  "pass": false,
+  "consequence": "drop-fp8",
+  "router": "http://127.0.0.1:4001/v1",
+  "routes": {
+    "sqlfp8": "research-mom-v1-g3-lora16-sql-lr2e-4"
+  }
+}

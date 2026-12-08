@@ -1,0 +1,7 @@
+# CPU-only venv for the addendum gold checks, smoke check, canaries and analysis (ADDENDUM_XG_PY in
+# scripts/addendum/run_addendum.py; default .venv-addendum/). xgrammar matches the serving image.
+xgrammar==0.2.7
+jsonschema==4.26.0
+numpy==2.5.4
+httpx==0.28.1
+pytest==9.2.0

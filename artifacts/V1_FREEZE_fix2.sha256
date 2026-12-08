@@ -1,0 +1,4 @@
+# stage fix2 2026-11-27 10:49:02 PST reason: Deviation 2: recalibrated serving smoke rule (Qwen3-4B calibration)
+13e4872c744eb17356b31038c4f29ef503c091c6236146a3020a54740d58b04f  preregs/2026-11-27-v1-granite.md
+229af728544f023ebd24b51bfd86e9fdc77ed53beeab07c714395fd6c0e72ef1  scripts/v1/serving_smoke.py
+724d83e8b975362b584b3c844a2bbbe11378065d24b263ca4c0dd2688a0881f7  tests/test_v1_serving_smoke.py

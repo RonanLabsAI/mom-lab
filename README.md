@@ -9,11 +9,14 @@ Stephen J. Ronan, MD - RonanLabs
 > new work is preregistered in a public repository before it runs.
 
 mom-lab asks one question: can a small frozen base model plus a few routed specialists do the job of the next
-model size up? It runs on the RonanLabs fleet (two DGX Station GB300s with RTX PRO 6000s, DGX Spark GB10s). All
-models are Qwen3 (1.7B, 4B, 8B, plus 14B and 32B as references). Every comparison is paired by item and
-bootstrapped (2,000 resamples, 95% percentile CI). Outputs are deterministic: vLLM batch-invariant mode gave
-byte-identical greedy outputs across chips (1,179/1,179 prompts on Spark, GB300, and later 9,262/9,262 items
-across the two RTX PRO 6000s).
+model size up? It runs on the RonanLabs fleet (two DGX Station GB300s with RTX PRO 6000s, DGX Spark GB10s). The
+main study uses Qwen3 (1.7B, 4B, 8B, plus 14B and 32B as references), and a locked second-family replication repeats
+the six-domain comparison on IBM Granite 4.1 (3B vs 8B). Every comparison is paired by item and
+bootstrapped (2,000 resamples, 95% percentile CI). Outputs are deterministic on the scored evaluators: vLLM
+batch-invariant mode gave byte-identical greedy outputs across the two RTX PRO 6000s (9,262/9,262 dev items) and
+in an initial 1,179-prompt Qwen3-1.7B check across Spark and GB300; a subsequent four-device audit on Qwen3-4B
+([arXiv:2612.01085](https://arxiv.org/abs/2612.01085)) found compile-cache sensitivity under batch-invariant mode
+on GB300 while RTX PRO 6000, GB10 and RTX 5080 stayed byte-identical, and all scored runs here ran on RTX PRO 6000s.
 
 Short version: size buys knowledge, and specialists buy skills. Where a task needs a strict output format, a
 small adapter beats much bigger prompted models. Where the task is arithmetic over a note, one worked example in
@@ -69,6 +72,32 @@ All numbers are test split unless marked. Sources: `results/analysis/*.json` and
 - Nulls kept at full weight: merging (all merges below pooled), rank 64/128 over rank 16 (all 8 tests
   inconclusive), self-distilled replay in a routed library (FAIL, -0.50 [-0.82, -0.21]).
 
+### Addendum baselines and thinking (B1-B6, exploratory) and sensitivity analyses
+
+- Locked in `preregs/2026-11-26-addendum-baselines.md` (`artifacts/ADDENDUM_FREEZE.sha256`, deviations in
+  `content/PART_ADDENDUM_DEVIATIONS.md`; results in `results/analysis/addendum_*.json` and
+  `results/analysis/{seed_cluster,margin_sensitivity,prefill_tokens,appendix_tables}.json`).
+- **METAR (B1, B4):** untouched 4B under the gate schema reaches 62.3% (five-shot + thinking); adding a one-page
+  statement of the decoding rules lifts zero-shot 32B with thinking and schema to 95.0% at 918 output tokens,
+  still 4.83 points [3.53, 6.27] behind the 4B adapter (99.8%, 143 tokens).
+- **SQL (B2):** per-database XGrammar SQL grammars and execution-guided selection move untouched 8B on Spider to
+  67.55 and 67.95, leaving the 4B library (74.10) ahead by 6.15 [3.13, 9.13].
+- **Routed few-shot and thinking (B3, B6):** untouched 4B thinking comes within a point of the library on Spider
+  (73.15 vs 74.10) and beats it on BIRD SQL and BFCL tool calling at 10 to 25 times the output tokens (474-1,032 vs
+  42-70); two-stage reasoning (base thinks, adapter answers) matches or slightly beats thinking alone on SQL/tools
+  (Spider 75.28, BFCL 82.71) but collapses on METAR to 38.2% when misled by base reasoning.
+
+### Second model family: IBM Granite 4.1 (V1, locked follow-up)
+
+- Locked in `preregs/2026-11-27-v1-granite.md` (`artifacts/V1_FREEZE*.sha256`; results in
+  `results/analysis/v1_test_embed-lr.json`, diffs to Part B frozen scripts in `scripts/v1/partb_v1_updates.patch`).
+- Repeats the six-domain Part B suite (core, para, mixed) on `ibm-granite/granite-4.1-3b` vs `granite-4.1-8b`
+  (serving-memory ratio 0.427, 8.07 vs 18.93 GB; same two routed domains SQL and tools chosen on dev).
+- Across 12 replication components, 10 Granite-minus-Qwen3-4B diff-in-diff 95% CIs include 0. H1-G is INCONCLUSIVE
+  (misses only para vs base +1.27 [-0.46, 2.93]); H3-G PASSES (core +2.37 [1.57, 3.19] over distilled, diff-in-diff
+  +1.57 [0.34, 2.75]); H2-G FAILS on para (-5.88 [-8.79, -3.06]) and trails 8B more on mixed (diff-in-diff -4.78
+  [-7.64, -1.75]).
+
 ## Data and adapters on Hugging Face
 
 - Dataset: [RonanLabs/mom-lab-metar-medcalc](https://huggingface.co/datasets/RonanLabs/mom-lab-metar-medcalc).
@@ -95,7 +124,9 @@ All numbers are test split unless marked. Sources: `results/analysis/*.json` and
 | `scripts/*_analysis.py` | Frozen analysis scripts, one per part |
 | `results/<step>/<run>/scores.json`, `results/analysis/*.json` | Per-item correctness and test verdicts |
 | `train/` | The training loop (full fine-tune and LoRA) |
-| `preregs/` | New preregistrations (from 2026-11-14) |
+| `paper/` | Paper 3 manuscript (`main.tex`, `main.bbl`, `refs.bib`, `figures/`, `abstract-arxiv-form.txt`) |
+| `preregs/` | Locked preregistrations and follow-up cards (gate, addendum B1-B6, Granite 4.1 V1) |
+| `scripts/addendum/`, `scripts/paper/`, `scripts/v1/` | Addendum, sensitivity/paper-table, and Granite V1 scripts |
 | `RELEASE.md`, `LICENSES.md` | What ships, what does not, and under which licence |
 
 Not in git: raw downloads, built training mixtures, model generations (`results/**/gen/`), weights and adapters.
@@ -119,8 +150,8 @@ See `RELEASE.md`. The Part D-C/D-F data, the 4B adapter generations and the 4B a
 
 Code: Apache-2.0 (see `LICENSE`). Release preparation and remaining publication steps are in `RELEASE-CHECKLIST.md`. Data keeps its source licences (`LICENSES.md`, `DATA-LICENSE.md`). Anything derived
 from MedCalc-Bench is CC BY-SA 4.0, and we treat MedCalc adapters the same way. METAR reports are US government
-observations from the Iowa Environmental Mesonet archive. Pre-Flight is MIT (Airside Labs). Qwen3 weights are
-Apache-2.0. The NOTAM datasets we looked at have no licence, so we did not use or redistribute them.
+observations from the Iowa Environmental Mesonet archive. Pre-Flight is MIT (Airside Labs). Qwen3 and IBM Granite
+4.1 weights are Apache-2.0. The NOTAM datasets we looked at have no licence, so we did not use or redistribute them.
 
 ## AI assistance
 

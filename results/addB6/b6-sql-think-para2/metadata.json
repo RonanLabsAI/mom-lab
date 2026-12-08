@@ -1,0 +1,33 @@
+{
+  "model": "research-mom-addT-sql-s0",
+  "revision": "vllm-0.30.1rc1.dev245+gaf7f9488c xgrammar-0.2.7",
+  "endpoint": "http://127.0.0.1:4001/v1",
+  "hardware": "RTX PRO 6000 batch-invariant (Station LEFT)",
+  "run_id": "b6-sql-think-para2",
+  "step": "addB6",
+  "settings": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 20,
+    "presence_penalty": 0.0,
+    "seed": 0,
+    "max_tokens_override": 16384,
+    "chat_template_kwargs": {
+      "enable_thinking": true
+    },
+    "default_max_tokens": 2048,
+    "limit": null
+  },
+  "git_hash": "08e460a3202c0741688ecea1c70ae24720f9823d",
+  "generated_utc": "2026-11-26T16:05:15+00:00",
+  "addendum": {
+    "schema_path": null,
+    "grammar_dir": null,
+    "grammar_suffix": null,
+    "n": 1,
+    "wrapper": "scripts/addendum/addendum_generate.py",
+    "reasoning_fallback": true,
+    "two_stage_base": null,
+    "stage2": null
+  }
+}

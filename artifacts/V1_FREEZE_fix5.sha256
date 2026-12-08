@@ -1,0 +1,5 @@
+# stage fix5 2026-11-27 20:59:23 PST reason: Deviation 3: merged-checkpoint distillation teacher (make_distill --domain, teacher.argv_merged); card text; dev_jobs test covers fix3/fix4 appends
+8cc6aeab8fd9293ad1b5f57edbb32a7ba8712bd5094f2ba20b4a0dfd1315e2e1  preregs/2026-11-27-v1-granite.md
+8c1beb5770e3c531ee5c5fb3e4ccb7a76024e1012c678eeec2b65e09e9bade13  scripts/v1/teacher.py
+788e552d0afd85d2afb58892d55dce406a40c84a5ca0a73f2229c64578bb42a1  tests/test_v1_distill.py
+a71a9a86f317094893c6581a49dca64dda3747e5446ffe1d5895e620ff7d4ab3  tests/test_v1_eval_jobs.py
